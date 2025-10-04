@@ -2,6 +2,13 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+
+class Admin(db.Model):
+    admin_id = db.Column(db.Integer , primary_key=True)
+    admin_email = db.Column(db.String(100) , unique=True , nullable=False) 
+    admin_mobile = db.Column(db.String(15) , unique=True , nullable=False)
+    admin_password = db.Column(db.String(100) , nullable=False)
+
 class Doctor(db.Model):
     doctor_id = db.Column(db.Integer , primary_key=True)
     doctor_email = db.Column(db.String(100) , unique=True , nullable=False) 
@@ -10,7 +17,7 @@ class Doctor(db.Model):
 
 class Patient(db.Model):
     patient_id = db.Column(db.Integer , primary_key=True)
-    patient_email = db.Column(db.String(100) , unique=True , nullable=False) 
+    patient_email = db.Column(db.String(100) , unique=True , nullable=True) 
     patient_mobile = db.Column(db.String(15) , unique=True , nullable=False)
     patient_Aadhar = db.Column(db.String(12) , unique=True , nullable=False)
     patient_password = db.Column(db.String(100) , nullable=False)
