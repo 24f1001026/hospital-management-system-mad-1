@@ -1,5 +1,5 @@
 from flask import Flask , render_template
-from models import db , Doctor , Patient , Appointment , treatment , department
+from models import db , Admin , Doctor , Patient , Appointment , treatment , department
 
 app = Flask(__name__)
 
