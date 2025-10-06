@@ -1,8 +1,10 @@
 # Hospital Management System (MAD project)
 
-Lightweight Flask-based hospital management system used for a diploma project.
+Flask-based hospital management system used for a diploma project.
 
-This repository contains a small Flask app with SQLAlchemy models and simple HTML templates. It is intended for learning and local development.
+
+The goal is to build an HMS web application to replace inefficient manual registers or disconnected software used by hospitals. 
+
 
 ## Quick facts
 - Framework: Flask
