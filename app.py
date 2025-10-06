@@ -1,5 +1,5 @@
 from flask import Flask , render_template
-from models import db , Admin , Doctor , Patient , Appointment , treatment , department
+from models import db , Admin , Doctor , Patient , Appointment , Treatment , Department
 
 app = Flask(__name__)
 
@@ -8,8 +8,18 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///HMS.db'
 
 db.init_app(app)
 
-with app.app_context():
-    db.create_all()
+
+# defining admin credentials
+def initialising_admin():
+    with app.app_context():
+        db.create_all()  # Ensures all tables are created
+
+        existing_admin = Admin.query.filter_by(admin_username='Ayush30').first()
+        if not existing_admin:
+            admin = Admin(admin_username='Ayush30', admin_email='Ayush@example.com',admin_mobile='1234567890', admin_password='admin123')
+            db.session.add(admin)
+            db.session.commit()
+
 
 
 @app.route("/")
@@ -30,5 +40,6 @@ def registration():
 
 
 if __name__ == '__main__':
+    initialising_admin()
     app.run(debug=True, port=8000)
 
