@@ -38,6 +38,19 @@ def registration():
     return render_template("registration.html")
 
 
+@app.route("/admin_dashboard")
+def admin_dashboard():
+    return render_template("admin_dashboard.html")
+
+
+@app.route("/doctor_dashboard")
+def doctor_dashboard():
+    return render_template("doctor_dashboard.html")
+
+@app.route("/patient_dashboard")
+def patient_dashboard():
+    return render_template("patient_dashboard.html")
+
 
 if __name__ == '__main__':
     initialising_admin()
