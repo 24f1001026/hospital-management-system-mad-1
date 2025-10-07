@@ -25,7 +25,7 @@ class Doctor(db.Model):
 
     # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
     doctor_availability = db.Column(db.String(100) , nullable=False)
-
+ 
     # For storing status (e.g., "active", "inactive" , "on leave" , "blocked")
     doctor_status = db.Column(db.String(20) , nullable=False , default='active')
     role = db.Column(db.String(50) , nullable=False , default='doctor')
@@ -50,7 +50,7 @@ class Patient(db.Model):
     patient_mobile = db.Column(db.String(15) , unique=True , nullable=False)
     patient_password = db.Column(db.String(100) , nullable=False)
 
-    # For storing status of patient as String (e.g., "active", "inactive" , "blocked")
+    # For storing status of patient as String ("active", "inactive" , "blocked")
     patient_status = db.Column(db.String(20) , nullable=False , default='active')
     # For storing role Of User 
     role = db.Column(db.String(50) , nullable=False , default='patient')
@@ -72,7 +72,7 @@ class Appointment(db.Model):
     appointment_time = db.Column(db.Time , nullable=False)
     reason_for_visit = db.Column(db.String(500) , nullable=True)
 
-    # For storing status ("Booked", "Completed", "Cancelled")
+    # For Storing sAatus ("Booked", "Completed", "Cancelled")
     appointment_status = db.Column(db.String(20) , nullable=False , default='Booked')
 
 
@@ -98,3 +98,5 @@ class Department(db.Model):
 
     # One Department can have many Doctors   1-to-Many
     # doctors = db.relationship('Doctor', backref='department of Doctor', lazy=True)
+
+

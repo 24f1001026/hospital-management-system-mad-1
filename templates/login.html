@@ -6,14 +6,23 @@
     <title>Logint</title>
   </head>
   <body>
-    <form action="submit.php" method="post" target="_blank" autocomplete="on">
+    <form action="/login" method="POST" target="_blank" autocomplete="on">
       <h2>Log in into Your Account</h2>
-      <label for="username"><b>Username or Email</b></label> <br>
+    
+    <label for="role"><b>Role:</b></label>
+    <select name="role" id="role" required>
+      <option value="admin">Admin</option>
+      <option value="doctor">Doctor</option>
+      <option value="patient">Patient</option>
+    </select>
+
+    <br><br>
+      <label for="username"><b>Username</b></label> <br>
       <input
         type="text"
         name="username"
         id="username"
-        placeholder="Enter Your Username or Email"
+        placeholder="Enter Your Username"
         required
       />
       <br><br>
@@ -31,6 +40,6 @@
       <button type="submit">Login</button>
     </form>
     <br>
-    <b>Don't have an account? <a href="registration.html" target="_blank">Register</a></b>
+    <b>Don't have an account? <a href="registration.html" target="_blank">Register (only for Patient!)</a></b>
   </body>
 </html>
