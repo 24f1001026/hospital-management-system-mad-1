@@ -33,9 +33,9 @@ def login():
 
 
 
-@app.route("/registration")
+@app.route("/register")
 def registration():
-    return render_template("registration.html")
+    return render_template("register.html")
 
 
 
