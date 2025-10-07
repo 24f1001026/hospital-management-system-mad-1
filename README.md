@@ -3,14 +3,14 @@
 Flask-based hospital management system used for a diploma project.
 
 
-The goal is to build an HMS web application to replace inefficient manual registers or disconnected software used by hospitals. 
+The goal is to build an HMS web application to replace inefficient manual registers used by hospitals. 
 
 
 ## Quick facts
 - Framework: Flask
 - ORM: Flask-SQLAlchemy
 - Database: SQLite (file-based)
-- Entrypoint: `app.py` (runs on port 8000 by default)
+- Entrypoint: `app.py` (runs on port 5000 by default)
 
 ## What this app does (big picture)
 - `app.py` wires a Flask app, configures SQLAlchemy and creates database tables using `db.create_all()` inside an application context.
