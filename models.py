@@ -12,6 +12,7 @@ class Admin(db.Model):
     
     # One Admin can create many Doctors
     doctors = db.relationship('Doctor', backref='created_by', lazy=True)
+    department = db.relationship('Department', backref='managed_by', lazy=True)
 
 class Doctor(db.Model):
     doctor_id = db.Column(db.Integer , primary_key=True)
@@ -26,7 +27,7 @@ class Doctor(db.Model):
     # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
     doctor_availability = db.Column(db.String(100) , nullable=False)
  
-    # For storing status (e.g., "active", "inactive" , "on leave" , "blocked")
+    # For storing status ("active", "inactive" , "on leave" , "blocked")
     doctor_status = db.Column(db.String(20) , nullable=False , default='active')
     role = db.Column(db.String(50) , nullable=False , default='doctor')
 
@@ -95,8 +96,9 @@ class Department(db.Model):
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
     doctors_in_department = db.relationship('Doctor', backref='department', lazy=True)
+    managed_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.admin_id') , nullable=False)
 
-    # One Department can have many Doctors   1-to-Many
-    # doctors = db.relationship('Doctor', backref='department of Doctor', lazy=True)
+
+
 
 
