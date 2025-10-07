@@ -46,7 +46,7 @@ def registration():
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
-        new_patient = Patient(patient_username=patient_username, patient_mobile=patient_mobile, patient_email=patient_email, patient_password=patient_password)
+        new_patient = Patient(patient_username=patient_username, patient_mobile=patient_mobile, patient_email=patient_email, patient_password=hashed_patient_password)
 
         db.session.add(new_patient)
         db.session.commit()
