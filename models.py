@@ -13,7 +13,6 @@ class Admin(db.Model):
     # One Admin can create many Doctors
     doctors = db.relationship('Doctor', backref='created_by', lazy=True)
 
-
 class Doctor(db.Model):
     doctor_id = db.Column(db.Integer , primary_key=True)
     doctor_username = db.Column(db.String(50) , unique=True , nullable=False)
@@ -39,6 +38,11 @@ class Doctor(db.Model):
 
     # One Doctor can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='doctor', lazy=True)    
+
+    # One Doctor can have many Treatments   1-to-Many
+    treatment = db.relationship('Treatment', backref='doctor', lazy=True)
+
+
 class Patient(db.Model):
     patient_id = db.Column(db.Integer , primary_key=True)
     patient_username = db.Column(db.String(50) , unique=True , nullable=False)
@@ -51,10 +55,8 @@ class Patient(db.Model):
     # For storing role Of User 
     role = db.Column(db.String(50) , nullable=False , default='patient')
 
-    # For linking patient to their appointment records
-    # patient_appointment_id = db.Column(db.Integer, db.ForeignKey('appointment.appointment_id'), nullable=True)
 
-    # For linking patient to their treatment records
+    # For linking patient to their treatment records  (1-1 relationship)
     patient_treatment_id = db.Column(db.Integer, db.ForeignKey('treatment.treatment_id'), nullable=True)
 
 
@@ -70,7 +72,7 @@ class Appointment(db.Model):
     appointment_time = db.Column(db.Time , nullable=False)
     reason_for_visit = db.Column(db.String(500) , nullable=True)
 
-    # For storing status (e.g. "Booked", "Completed", "Cancelled")
+    # For storing status ("Booked", "Completed", "Cancelled")
     appointment_status = db.Column(db.String(20) , nullable=False , default='Booked')
 
 
@@ -86,9 +88,6 @@ class Treatment(db.Model):
     doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.doctor_id') , nullable=False)
     patient_id = db.Column(db.Integer , db.ForeignKey('patient.patient_id') , nullable=False)
 
-    # One-to-One relationship with Appointment model
-    # treatment = db.relationship('Treatment', uselist=False, backref='appointment')
-
 
 
 class Department(db.Model):
@@ -96,4 +95,6 @@ class Department(db.Model):
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
     doctors_in_department = db.relationship('Doctor', backref='department', lazy=True)
-    
+
+    # One Department can have many Doctors   1-to-Many
+    # doctors = db.relationship('Doctor', backref='department of Doctor', lazy=True)
