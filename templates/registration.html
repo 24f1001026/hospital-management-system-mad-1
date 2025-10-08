@@ -1,9 +1,11 @@
-{% block title %} REGISTRATION {% endblock %}
+{% extends "base.html" %}
+
+{% block title %}registration{% endblock %}
 
 {% block content %}
 
+<h2>Register New Account</h2>
     <form action="registration" target="_blank" method="post">
-    <h2>Register New Account</h2>
     <label for="patient_username"><b>Select Username</b></label> <br>
     <input
       type="text"
@@ -54,4 +56,3 @@
   <b>You Already have an Account? <a href="login.html" target="_blank">Login</a></b>
 
 {% endblock %}
-</html>
