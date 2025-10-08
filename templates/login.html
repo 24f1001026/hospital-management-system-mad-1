@@ -1,13 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Logint</title>
-  </head>
-  <body>
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+    <h2>Log in into Your Account</h2>
     <form action="/login" method="POST" target="_blank" autocomplete="on">
-      <h2>Log in into Your Account</h2>
     
     <label for="role"><b>Role:</b></label>
     <select name="role" id="role" required>
@@ -41,5 +38,5 @@
     </form>
     <br>
     <b>Don't have an account? <a href="registration.html" target="_blank">Register (only for Patient!)</a></b>
-  </body>
-</html>
+    
+{% endblock %}
