@@ -55,7 +55,6 @@ def registration():
     return render_template("registration.html")
 
 
-
 @app.route("/login" , methods = ['GET' , 'POST'])
 def login():
     if request.method == 'POST':
