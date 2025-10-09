@@ -36,7 +36,7 @@ def registration():
         password = request.form['password']
 
         # hash the patient_password here for security 
-        hashed_patient_password = generate_password_hash(password , method = 'pbkdf2:sha256')
+        hashed_password = generate_password_hash(password , method = 'pbkdf2:sha256')
 
 
         # For Checking if the patient_username already exists or not 
@@ -46,7 +46,7 @@ def registration():
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
-        new_patient = Patient(username=username, mobile=mobile, email=email, password=hashed_patient_password)
+        new_patient = Patient(username=username, mobile=mobile, email=email, password=hashed_password)
 
         db.session.add(new_patient)
         db.session.commit()
@@ -65,15 +65,14 @@ def login():
 
 
         # defining user as role
-        if user == 'admin':
+        if role == 'admin':
             user = Admin.query.filter_by(username=username).first()
 
-        elif user == 'doctor':
+        elif role == 'doctor':
             user = Doctor.query.filter_by(username=username).first()
 
-        elif user == 'patient':
+        elif role == 'patient':
             user = Patient.query.filter_by(username=username).first()
-
 
         # Check Password and login user
         if user :
