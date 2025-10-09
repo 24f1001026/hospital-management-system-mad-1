@@ -15,9 +15,10 @@ def initialising_admin():
     with app.app_context():
         db.create_all()  # Ensures all tables are created
 
-        existing_admin = Admin.query.filter_by(admin_username='Ayush30').first()
+        existing_admin = Admin.query.filter_by(username='Ayush30').first()
         if not existing_admin:
-            admin = Admin(admin_username='Ayush30', admin_email='Ayush@example.com',admin_mobile='1234567890', admin_password='admin123')
+            admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password='admin123')
+            admin1 = Admin(username='Batman', email='batman@example.com',mobile='3454567890', password='admin1234')
             db.session.add(admin)
             db.session.commit()
 
@@ -30,23 +31,23 @@ def home():
 @app.route("/registration" , methods = ['GET' , 'POST'])
 def registration():
     if request.method == 'POST':
-        patient_username = request.form['patient_username']
-        patient_mobile = request.form['patient_mobile']
-        patient_email = request.form['patient_email']
-        patient_password = request.form['patient_password']
+        username = request.form['username']
+        mobile = request.form['mobile']
+        email = request.form['email']
+        password = request.form['password']
 
         # hash the patient_password here for security 
-        hashed_patient_password = generate_password_hash(patient_password , method = 'pbkdf2:sha256')
+        hashed_patient_password = generate_password_hash(password , method = 'pbkdf2:sha256')
 
 
         # For Checking if the patient_username already exists or not 
-        existing_user = Patient.query.filter((Patient.patient_username == patient_username) | (Patient.patient_email == patient_email)).first()
+        existing_user = Patient.query.filter((Patient.username == username) | (Patient.email == email)).first()
         if existing_user:
             flash(" Username or Email already exists! Please choose a different username or email.")
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
-        new_patient = Patient(patient_username=patient_username, patient_mobile=patient_mobile, patient_email=patient_email, patient_password=hashed_patient_password)
+        new_patient = Patient(username=username, mobile=mobile, email=email, password=hashed_patient_password)
 
         db.session.add(new_patient)
         db.session.commit()
@@ -65,31 +66,33 @@ def login():
 
 
         # defining user as role
-        if user == 'admin':
+        if role == 'admin':
             user = Admin.query.filter_by(admin_username=username).first()
 
-        elif user == 'doctor':
+        elif role == 'doctor':
             user = Doctor.query.filter_by(doctor_username=username).first()
 
-        elif user == 'patient':
+        elif role == 'patient':
             user = Patient.query.filter_by(patient_username=username).first()
 
 
-        # Check Password and login user
-        if user :
-            if check_password_hash(user.password , password):
-                session['user_id'] = user.id
-                session['role'] = role
-
-                flash(f"Login Successful!    You logged in as {role}")
-                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role   
+               # Check password and login
+        if user:
+            if check_password_hash(user.password, password):
+               session['user_id'] = user.id
+               session['role'] = role
+               flash(f"Logged in as {role}", "success")
+               return redirect(url_for(f"{role}_dashboard"))  # redirect to respective dashboard
             else:
-                flash("Invalid Password! Please try again.")
-            
+               flash("Incorrect password", "danger")   
         else:
-            flash(f"No {role} found with that username. Please try again.")
-    
-    return render_template("login.html")
+           flash(f"No {role} found with that username", "danger")
+    return render_template('login.html')
+  
+
+  
+  
+
 
             
 
