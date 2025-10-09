@@ -40,9 +40,9 @@ def registration():
 
 
         # For Checking if the patient_username already exists or not 
-        existing_user = Patient.query.filter_by(patient_username=patient_username).first()
+        existing_user = Patient.query.filter((Patient.patient_username == patient_username) | (Patient.patient_email == patient_email)).first()
         if existing_user:
-            flash("Username already exists! Please choose a different username.")
+            flash(" Username or Email already exists! Please choose a different username or email.")
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
@@ -77,23 +77,19 @@ def login():
 
         # Check Password and login user
         if user :
-            if check_password_hash(user.admin_password , password) or check_password_hash(user.doctor_password , password) or check_password_hash(user.patient_password , password):
+            if check_password_hash(user.password , password):
                 session['user_id'] = user.id
                 session['role'] = role
-                flash("Login Successful!" , "success")
 
-                if role == 'admin':
-                    return redirect(url_for('admin_dashboard'))
-                elif role == 'doctor':
-                    return redirect(url_for('doctor_dashboard'))
-                elif role == 'patient':
-                    return redirect(url_for('patient_dashboard'))
+                flash(f"Login Successful!    You logged in as {role}")
+                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role   
             else:
                 flash("Invalid Password! Please try again.")
-
+            
+        else:
+            flash(f"No {role} found with that username. Please try again.")
+    
     return render_template("login.html")
-
-
 
             
 
