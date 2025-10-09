@@ -18,7 +18,6 @@ def initialising_admin():
         existing_admin = Admin.query.filter_by(username='Ayush30').first()
         if not existing_admin:
             admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password='admin123')
-            admin1 = Admin(username='Batman', email='batman@example.com',mobile='3454567890', password='admin1234')
             db.session.add(admin)
             db.session.commit()
 
@@ -66,35 +65,31 @@ def login():
 
 
         # defining user as role
-        if role == 'admin':
-            user = Admin.query.filter_by(admin_username=username).first()
+        if user == 'admin':
+            user = Admin.query.filter_by(username=username).first()
 
-        elif role == 'doctor':
-            user = Doctor.query.filter_by(doctor_username=username).first()
+        elif user == 'doctor':
+            user = Doctor.query.filter_by(username=username).first()
 
-        elif role == 'patient':
-            user = Patient.query.filter_by(patient_username=username).first()
+        elif user == 'patient':
+            user = Patient.query.filter_by(username=username).first()
 
 
-               # Check password and login
-        if user:
-            if check_password_hash(user.password, password):
-               session['user_id'] = user.id
-               session['role'] = role
-               flash(f"Logged in as {role}", "success")
-               return redirect(url_for(f"{role}_dashboard"))  # redirect to respective dashboard
+        # Check Password and login user
+        if user :
+            if check_password_hash(user.password , password):
+                session['user_id'] = user.id
+                session['role'] = role
+
+                flash(f"Login Successful!    You logged in as {role}")
+                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role   
             else:
-               flash("Incorrect password", "danger")   
+                flash("Invalid Password! Please try again.")
         else:
-           flash(f"No {role} found with that username", "danger")
-    return render_template('login.html')
-  
-
-  
-  
+            flash(f"No {role} found with that username. Please try again.")
+    return render_template("login.html")
 
 
-            
 
 
 @app.route("/admin_dashboard")
