@@ -79,13 +79,14 @@ def login():
             if check_password_hash(user.password , password):
                 session['user_id'] = user.id
                 session['role'] = role
-
                 flash(f"Login Successful!    You logged in as {role}")
                 return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role   
             else:
                 flash("Invalid Password! Please try again.")
+        
         else:
             flash(f"No {role} found with that username. Please try again.")
+    
     return render_template("login.html")
 
 
