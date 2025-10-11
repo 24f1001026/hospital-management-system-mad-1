@@ -94,7 +94,8 @@ def login():
 
 @app.route("/admin_dashboard")
 def admin_dashboard():
-    return render_template("admin_dashboard.html")
+    doctors = Doctor.query.all()
+    return render_template("admin_dashboard.html" , doctors=doctors)
 
 
 @app.route("/doctor_dashboard")
