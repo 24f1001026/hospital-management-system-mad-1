@@ -10,6 +10,7 @@
 
 <button onclick="location.href='/create_doctor'">Create New Doctorr</button>
 
+<div>
 <table>
     <thead>
         <tr>
@@ -30,10 +31,11 @@
             <td>{{ doctor.mobile }}</td>
             <td>{{ doctor.specialization }}</td>
             <td>
-                <a href="/edit_seller/{{ doctor.id }}">Edit</a> |
-                <a href="/delete_seller/{{ doctor.id }}">Delete</a>
+                <a href="/edit_doctor/{{ doctor.id }}">Edit</a> |
+                <a href="/delete_doctor/{{ doctor.id }}" onclick="return confirm('Are you sure... You want to delete this doctor ')">Delete</a>
             </td>
         </tr>
         {% endfor %}
     </tbody>
+</div>
 {% endblock %}
