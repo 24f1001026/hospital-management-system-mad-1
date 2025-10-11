@@ -105,6 +105,34 @@ def doctor_dashboard():
 def patient_dashboard():
     return render_template("patient_dashboard.html")
 
+@app.route("/create_doctor" , methods = ['GET' , 'POST'])
+def create_doctor():
+    if request.method == 'POST':
+        username = request.form['username']
+        email = request.form['email']
+        mobile = request.form['mobile']
+        password = request.form['password']
+        specialization = request.form['specialization']
+
+        # hash the doctor_password here for security
+        hashed_password = generate_password_hash(password , method = 'pbkdf2:sha256')
+
+        # For Checking if the doctor_username already exists or not
+        existing_doctor = Doctor.query.filter((Doctor.username == username) | (Doctor.email == email)).first()
+        if existing_doctor:
+            flash(" Username or Email already exists! Please choose a different username or email.")
+            return redirect(url_for('create_doctor'))
+        
+        # Creating new doctor instance and adding it to the database
+        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, specialization=specialization, created_by_admin_id=session['user_id'])
+
+        db.session.add(new_doctor)
+        db.session.commit()
+
+        flash("Doctor Created Successfully!")
+        return redirect(url_for('admin_dashboard'))
+        
+    return render_template("create_doctor.html")
 
 if __name__ == '__main__':
     initialising_admin()
