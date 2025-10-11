@@ -102,9 +102,67 @@ def admin_dashboard():
 def doctor_dashboard():
     return render_template("doctor_dashboard.html")
 
+
 @app.route("/patient_dashboard")
 def patient_dashboard():
     return render_template("patient_dashboard.html")
+# 
+# 
+# 
+# @app.route("/create_department" , methods = ['GET' , 'POST'])
+# def create_department():
+    # if request.method == 'POST':
+        # department_name = request.form['department_name']
+        # department_description = request.form['department_description']
+        # doctor_id = request.form['doctor_id']
+# 
+        # For Checking if the department_name already exists or not
+        # existing_department = Department.query.filter_by(department_name=department_name)
+        # if existing_department:
+            # flash(" Department name already exists! Please choose a different name.")
+            # return redirect(url_for('create_department'))
+        # 
+        # Creating new department instance and adding it to the database
+        # # new_department = Department(department_name=department_name, department_description=department_description, doctor_id=doctor_id, managed_by_admin_id=session['user_id'])
+# 
+        # db.session.add(new_department)
+        # db.session.commit()
+# 
+        # flash("Department Created Successfully!")
+        # return redirect(url_for('admin_dashboard'))
+        # 
+    # return render_template("create_department.html")
+
+
+@app.route("/create_department", methods=['GET', 'POST'])
+def create_department():
+    if request.method == 'POST':
+        department_name = request.form['department_name']
+        department_description = request.form['department_description']
+        doctor_id = request.form['doctor_id']
+
+        # Check if the department name already exists
+        existing_department = Department.query.filter_by(department_name=department_name).first()
+        if existing_department:
+            flash("Department name already exists! Please choose a different name.")
+            return redirect(url_for('create_department'))
+        
+        # Create new department
+        new_department = Department(
+            department_name=department_name,
+            department_description=department_description,
+            doctor_id=doctor_id,
+            managed_by_admin_id=session['user_id']
+        )
+
+        db.session.add(new_department)
+        db.session.commit()
+
+        flash("Department Created Successfully!")
+        return redirect(url_for('admin_dashboard'))
+        
+    return render_template("create_department.html")
+
 
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
 def create_doctor():
