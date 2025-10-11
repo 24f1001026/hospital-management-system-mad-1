@@ -106,54 +106,23 @@ def doctor_dashboard():
 @app.route("/patient_dashboard")
 def patient_dashboard():
     return render_template("patient_dashboard.html")
-# 
-# 
-# 
-# @app.route("/create_department" , methods = ['GET' , 'POST'])
-# def create_department():
-    # if request.method == 'POST':
-        # department_name = request.form['department_name']
-        # department_description = request.form['department_description']
-        # doctor_id = request.form['doctor_id']
-# 
-        # For Checking if the department_name already exists or not
-        # existing_department = Department.query.filter_by(department_name=department_name)
-        # if existing_department:
-            # flash(" Department name already exists! Please choose a different name.")
-            # return redirect(url_for('create_department'))
-        # 
-        # Creating new department instance and adding it to the database
-        # # new_department = Department(department_name=department_name, department_description=department_description, doctor_id=doctor_id, managed_by_admin_id=session['user_id'])
-# 
-        # db.session.add(new_department)
-        # db.session.commit()
-# 
-        # flash("Department Created Successfully!")
-        # return redirect(url_for('admin_dashboard'))
-        # 
-    # return render_template("create_department.html")
 
 
-@app.route("/create_department", methods=['GET', 'POST'])
+@app.route("/create_department" , methods = ['GET' , 'POST'])
 def create_department():
     if request.method == 'POST':
         department_name = request.form['department_name']
         department_description = request.form['department_description']
         doctor_id = request.form['doctor_id']
 
-        # Check if the department name already exists
-        existing_department = Department.query.filter_by(department_name=department_name).first()
+        # For Checking if the department_name already exists or not
+        existing_department = Department.query.filter_by(department_name=department_name)
         if existing_department:
-            flash("Department name already exists! Please choose a different name.")
+            flash(" Department name already exists! Please choose a different name.")
             return redirect(url_for('create_department'))
         
-        # Create new department
-        new_department = Department(
-            department_name=department_name,
-            department_description=department_description,
-            doctor_id=doctor_id,
-            managed_by_admin_id=session['user_id']
-        )
+        # Creating new department instance and adding it to the database
+        new_department = Department(department_name=department_name, department_description=department_description, doctor_id=doctor_id, managed_by_admin_id=session['user_id'])
 
         db.session.add(new_department)
         db.session.commit()
@@ -162,6 +131,29 @@ def create_department():
         return redirect(url_for('admin_dashboard'))
         
     return render_template("create_department.html")
+
+@app.route("/edit_department/<int:department_id>" , methods = ['GET' , 'POST'])
+def edit_department(department_id):
+    department = Department.query.get_or_404(department_id)
+
+    if request.method == 'POST':
+        department.department_name = request.form['department_name']
+        department.department_description = request.form['department_description']
+        department.doctor_id = request.form['doctor_id']
+
+        db.session.commit()
+        flash("Department details updated successfully!")
+        return redirect(url_for('admin_dashboard'))
+
+    return render_template("edit_department.html", department=department)
+
+@app.route("/delete_department/<int:department_id>" , methods = ['GET','POST'])
+def delete_department(department_id):
+    department = Department.query.get_or_404(department_id)
+    db.session.delete(department)
+    db.session.commit()
+    flash("Department deleted successfully!")
+    return redirect(url_for('admin_dashboard'))
 
 
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
