@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %} Create Doctor {% endblock %}
+{% block content %}
+
+<h2>Create Department</h2>
+
+<form action="/create_department" method="post">
+    <label for="department_name">Department:</label>
+    <input type="text" id="department_name" name="department_name" required><br><br>
+
+
+    <label for="department_description">Department Description:</label>
+    <input type="text" id="department_description" name="department_description" required><br><br>
+
+    <label for="doctor_id">Doctor ID</label>
+    <input type="text" id="doctor_id" name="doctor_id" required><br><br>
+    
+    <input type="submit" value="Create Department"><br><br>
+
+    <b>Return to Admin Dashboard <a href="/admin_dashboard">Click here </a></b>
+
+    </form>
+
+{% endblock %}
