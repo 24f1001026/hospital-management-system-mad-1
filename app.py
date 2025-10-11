@@ -135,6 +135,37 @@ def create_doctor():
         
     return render_template("create_doctor.html")
 
+
+@app.route("/edit_doctor/<int:doctor_id>" , methods = ['GET' , 'POST'])
+def edit_doctor(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    if request.method == 'POST':
+        doctor.username = request.form['username']
+        doctor.email = request.form['email']
+        doctor.mobile = request.form['mobile']
+        doctor.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
+
+        doctor.specialization = request.form['specialization']
+
+        db.session.commit()
+        flash("Doctor details updated successfully!")
+        return redirect(url_for('admin_dashboard'))
+
+    return render_template("edit_doctor.html", doctor=doctor)
+
+
+@app.route("/delete_doctor/<int:doctor_id>" , methods = ['GET','POST'])
+def delete_doctor(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+    db.session.delete(doctor)
+    db.session.commit()
+    flash("Doctor deleted successfully!")
+    return redirect(url_for('admin_dashboard'))
+
+
+
+
 if __name__ == '__main__':
     initialising_admin()
     app.run(debug=True, port=8000)
