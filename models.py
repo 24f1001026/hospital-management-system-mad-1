@@ -25,7 +25,7 @@ class Doctor(db.Model):
     specialization = db.Column(db.String(100) , nullable=False)
 
     # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
-    availability = db.Column(db.String(100) , nullable=False)
+    # availability = db.Column(db.String(100) , nullable=False)
  
     # For storing status ("active", "inactive" , "on leave" , "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
@@ -34,8 +34,6 @@ class Doctor(db.Model):
     # For Tracking which admin created The doctor
     created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
 
-    # which department this doctor belongs to
-    department_id = db.Column(db.Integer, db.ForeignKey('department.department_id'), nullable=True)
 
     # One Doctor can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='doctor', lazy=True)    
@@ -95,7 +93,6 @@ class Department(db.Model):
     department_id = db.Column(db.Integer , primary_key=True)
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
-    doctors_in_department = db.relationship('Doctor', backref='department', lazy=True)
     managed_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
 
 
