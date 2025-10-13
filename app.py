@@ -17,7 +17,8 @@ def initialising_admin():
 
         existing_admin = Admin.query.filter_by(username='Ayush30').first()
         if not existing_admin:
-            admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password='admin123')
+            hashed_password = generate_password_hash('admin123' , method='pbkdf2:sha256')
+            admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password=hashed_password)
             db.session.add(admin)
             db.session.commit()
 
@@ -95,7 +96,9 @@ def login():
 @app.route("/admin_dashboard")
 def admin_dashboard():
     doctors = Doctor.query.all()
-    return render_template("admin_dashboard.html" , doctors=doctors)
+    departments = Department.query.all()
+    doctors = Doctor.query.all()
+    return render_template("admin_dashboard.html" , departments = departments , doctors=doctors)
 
 
 @app.route("/doctor_dashboard")
@@ -108,31 +111,25 @@ def patient_dashboard():
     return render_template("patient_dashboard.html")
 
 
-@app.route("/create_department" , methods = ['GET' , 'POST'])
+@app.route("/create_department", methods=['GET', 'POST'])
 def create_department():
     if request.method == 'POST':
         department_name = request.form['department_name']
         department_description = request.form['department_description']
-        doctor_id = request.form['doctor_id']
 
-        # For Checking if the department_name already exists or not
-        existing_department = Department.query.filter_by(department_name=department_name)
-        if existing_department:
-            flash(" Department name already exists! Please choose a different name.")
-            return redirect(url_for('create_department'))
-        
         # Creating new department instance and adding it to the database
-        new_department = Department(department_name=department_name, department_description=department_description, doctor_id=doctor_id, managed_by_admin_id=session['user_id'])
+        new_department = Department(department_name=department_name,department_description=department_description,managed_by_admin_id=session['user_id'])  # assuming session stores admin ID
 
         db.session.add(new_department)
         db.session.commit()
 
-        flash("Department Created Successfully!")
+        flash("Department Created Successfully!", "success")
         return redirect(url_for('admin_dashboard'))
         
     return render_template("create_department.html")
 
-@app.route("/edit_department/<int:department_id>" , methods = ['GET' , 'POST'])
+
+@app.route("/edit_department/<int:department_id>", methods=['GET', 'POST'])
 def edit_department(department_id):
     department = Department.query.get_or_404(department_id)
 
@@ -142,18 +139,22 @@ def edit_department(department_id):
         department.doctor_id = request.form['doctor_id']
 
         db.session.commit()
-        flash("Department details updated successfully!")
+        flash("Department details updated successfully!", "info")
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_department.html", department=department)
 
-@app.route("/delete_department/<int:department_id>" , methods = ['GET','POST'])
+
+@app.route("/delete_department/<int:department_id>", methods=['GET', 'POST'])
 def delete_department(department_id):
     department = Department.query.get_or_404(department_id)
     db.session.delete(department)
     db.session.commit()
-    flash("Department deleted successfully!")
+    flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
+
+
+
 
 
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
