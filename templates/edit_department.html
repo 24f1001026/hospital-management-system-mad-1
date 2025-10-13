@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %} Edit Department {% endblock %}
+
+{% block content %}
+
+<h2 style="text-align: center; margin-top: 80px;">Edit Department</h2>
+
+<form action="/edit_department/{{ department.department_id }}" method="post"
+      style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; 
+             text-align: left; font-family: Arial, sans-serif; border-radius: 8px;">
+
+    <label for="department_name"><b>Department</b></label><br>
+    <input type="text" id="department_name" name="department_name" value="{{ department.department_name }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <label for="department_description"><b>Department Description</b></label><br>
+    <input type="text" id="department_description" name="department_description" value="{{ department.department_description }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <input type="submit" value="Update Department"
+           style="width: 100%; padding: 7px; background-color: blue; color: white; border: none;">
+    <br><br>
+
+    <div style="text-align: center;">
+        <b>Return to Admin Dashboard <a href="/admin_dashboard" style="color: blue;">Click here</a></b>
+    </div>
+
+</form>
+
+{% endblock %}
