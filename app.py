@@ -136,7 +136,6 @@ def edit_department(department_id):
     if request.method == 'POST':
         department.department_name = request.form['department_name']
         department.department_description = request.form['department_description']
-        department.doctor_id = request.form['doctor_id']
 
         db.session.commit()
         flash("Department details updated successfully!", "info")
@@ -152,8 +151,6 @@ def delete_department(department_id):
     db.session.commit()
     flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
-
-
 
 
 
