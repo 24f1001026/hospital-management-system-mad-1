@@ -1,42 +1,44 @@
+
 {% extends "base.html" %}
 
 {% block title %}Login{% endblock %}
 
 {% block content %}
-    <h2>Log in into Your Account</h2>
-    <form action="/login" method="POST" autocomplete="on">
-    
-    <label for="role"><b>Role:</b></label>
-    <select name="role" id="role" required>
-      <option value="admin">Admin</option>
-      <option value="doctor">Doctor</option>
-      <option value="patient">Patient</option>
-    </select>
+    <h2 style="text-align: center; margin-top: 80px;">Log in into Your Account</h2>
 
-    <br><br>
-      <label for="username"><b>Username</b></label> <br>
-      <input
-        type="text"
-        name="username"
-        id="username"
-        placeholder="Enter Your Username"
-        required
-      />
-      <br><br>
+    <form action="/login" method="POST" autocomplete="on"
+          style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; 
+                 text-align: left; font-family: Arial, sans-serif; border-radius: 8px;">
 
-      <label for="password"><b>Password</b> <br>
-      <input
-        type="password"
-        name="password"
-        id="password"
-        placeholder="Enter Your Password"
-        required
-      />
-      <br>
-      <br>
-      <button type="submit">Login</button>
+        <label for="role"><b>Role</b></label><br>
+        <select name="role" id="role" required style="width: 100%; padding: 5px;">
+            <option value="admin">Admin</option>
+            <option value="doctor">Doctor</option>
+            <option value="patient">Patient</option>
+        </select>
+
+        <br><br>
+
+        <label for="username"><b>Username</b></label><br>
+        <input type="text" name="username" id="username" placeholder="Enter Your Username" required
+               style="width: 100%; padding: 5px;">
+
+        <br><br>
+
+        <label for="password"><b>Password</b></label><br>
+        <input type="password" name="password" id="password" placeholder="Enter Your Password" required
+               style="width: 100%; padding: 5px;">
+
+        <br><br>
+
+        <button type="submit" style="width: 100%; padding: 7px; background-color: blue; color: white; border: none;">
+            Login
+        </button>
     </form>
-    <br>
-    <b>Don't have an account? <a href="registration.html" target="_blank">Register (only for Patient!)</a></b>
-    
+
+    <div style="text-align: center;">
+        <b>Don't have an account? 
+            <a href="registration.html" target="_blank" style="color: blue">Register (only for Patient!)</a>
+        </b>
+    </div>
 {% endblock %}
