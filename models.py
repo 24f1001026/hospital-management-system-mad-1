@@ -95,7 +95,7 @@ class Department(db.Model):
     department_id = db.Column(db.Integer , primary_key=True)
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
-    doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=False)
+    doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=True)
     managed_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
 
 
