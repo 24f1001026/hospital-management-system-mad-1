@@ -2,24 +2,41 @@
 {% block title %}Edit Doctor{% endblock %}
 
 {% block content %}
-<h2>Edit Doctorr</h2>
-<form action="/edit_doctor/{{ doctor.id }}" method="post">
-    <label for="username">Username:</label>
-    <input type="text" id="username" name="username" value="{{ doctor.username }}" required>
-    <br>
-    <label for="email">Email:</label>
-    <input type="email" id="email" name="email" value="{{ doctor.email }}" required>
-    <br>
-    <label for="mobile">Mobile:</label>
-    <input type="text" id="mobile" name="mobile" value="{{ doctor.mobile }}" required>
-    <br>
-    <label for="password">Password:</label>
-    <input type="password" id="password" name="password" value="000" required>
-    <br>
-    <label for="specialization">Specialization:</label>
-    <input type="text" id="specialization" name="specialization" value="{{ doctor.specialization }}" required>
-    <br>
-    <input type="submit" value="Update Doctor">
-</form>
-{% endblock %}
 
+<h2 style="text-align: center; margin-top: 50px;">Edit Doctor</h2>
+
+<form action="/edit_doctor/{{ doctor.id }}" method="post"
+      style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; 
+             text-align: left; font-family: Arial, sans-serif; border-radius: 8px;">
+
+    <label for="username"><b>Username:</b></label><br>
+    <input type="text" id="username" name="username" value="{{ doctor.username }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <label for="email"><b>Email:</b></label><br>
+    <input type="email" id="email" name="email" value="{{ doctor.email }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <label for="mobile"><b>Mobile:</b></label><br>
+    <input type="text" id="mobile" name="mobile" value="{{ doctor.mobile }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <label for="password"><b>Password:</b></label><br>
+    <input type="password" id="password" name="password" value="" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <label for="specialization"><b>Specialization:</b></label><br>
+    <input type="text" id="specialization" name="specialization" value="{{ doctor.specialization }}" required
+           style="width: 100%; padding: 5px;">
+    <br><br>
+
+    <input type="submit" value="Update Doctor" 
+           style="width: 100%; padding: 7px; background-color: blue; color: white; border: none;">
+
+</form>
+
+{% endblock %}
