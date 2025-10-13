@@ -21,6 +21,8 @@ class Doctor(db.Model):
     mobile = db.Column(db.String(15) , unique=True , nullable=False)
     password = db.Column(db.String(100) , nullable=False)
 
+    department_id = db.Column(db.Integer , db.ForeignKey('department.department_id') , nullable=True)
+
     # For storing specialization as A string
     specialization = db.Column(db.String(100) , nullable=False)
 
@@ -34,8 +36,6 @@ class Doctor(db.Model):
     # For Tracking which admin created The doctor
     created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
 
-    # One Doctor can manage ONE Departments  1-to-1
-    department = db.relationship('Department', backref='doctor', uselist=False)
 
     # One Doctor can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='doctor', lazy=True)    
@@ -59,7 +59,6 @@ class Patient(db.Model):
 
     # For linking patient to their treatment records  (1-1 relationship)
     patient_treatment_id = db.Column(db.Integer, db.ForeignKey('treatment.treatment_id'), nullable=True)
-
 
     # One Patient can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='patient', lazy=True)
