@@ -1,12 +1,19 @@
+
 {% extends "base.html" %}
 {% block content %}
 
 <!-- Header -->
-<div style="background-color: blanchedalmond; padding: 10px;">
+<nav style="background-color: blanchedalmond; padding: 10px;">
     <h1>Admin Dashboard</h1>
-</div>
 
-<!-- Welcome Message -->
+    <form action="/search" method="get" style="margin-top: 10px;" position="relative">
+    <input type="text" name="query" placeholder="Search...">
+    <button type="">Search</button>
+    </form>
+
+</nav>
+
+
 <div>
     <p style="font-family: Arial, sans-serif;"><b>Welcome to the Admin Dashboard!</b></p>
 </div>
@@ -16,13 +23,13 @@
     <div><h2>Departments </h2></div>
     <button onclick="location.href='/create_department'">Create New Department</button>
 
-    <table border="1" cellpadding="8" cellspacing="0" style="margin-top:10px; width:100%;">
-        <thead>
+    <table border="2" cellpadding="5" cellspacing="0" style="margin-top:10px; width:100%;">
+        <thead">
             <tr>
                 <th>ID</th>
                 <th>Department Name</th>
                 <th>Description</th>
-                <th>Actions</th>
+                <th >Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -32,7 +39,7 @@
                 <td>{{ department.department_name }}</td>
                 <td>{{ department.department_description }}</td>
                 <td>
-                    <a href="/edit_department/{{ department.department_id }}">Edit</a> |
+                    <a href="/edit_department/{{ department.department_id }}">Edit</a>
                     <a href="/delete_department/{{ department.department_id }}" onclick="return confirm('Are you sure you want to delete this department?')">Delete</a>
                 </td>
             </tr>
@@ -41,8 +48,12 @@
     </table>
 </div>
 
+
+
+
 <!-- Doctor Section -->
-<div class="doctor" style="margin-top: 40px;">
+ <!-- Doctor Section -->
+<div class="doctor" style="margin-top: 20px;">
     <div><h2>Doctors</h2></div>
     <button onclick="location.href='/create_doctor'">Create New Doctor</button>
 
@@ -53,7 +64,8 @@
                 <th>Username</th>
                 <th>Email</th>
                 <th>Mobile No</th>
-                <th>Specialization</th>
+                <th>Department</th>
+                <th>Status</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -64,10 +76,28 @@
                 <td>{{ doctor.username }}</td>
                 <td>{{ doctor.email }}</td>
                 <td>{{ doctor.mobile }}</td>
-                <td>{{ doctor.specialization }}</td>
+                <td>{{ doctor.department }}</td>
+                <td>{{ doctor.status }}</td>
                 <td>
-                    <a href="/edit_doctor/{{ doctor.id }}">Edit</a> |
-                    <a href="/delete_doctor/{{ doctor.id }}" onclick="return confirm('Are you sure you want to delete this doctor?')">Delete</a>
+                    <a href="/edit_doctor/{{ doctor.id }}">Edit</a>
+
+                    <!-- Updated toggle status button -->
+                    {% if doctor.status == 'active' %}
+                        <a href="/toggle_doctor_status/{{ doctor.id }}" 
+                           onclick="return confirm('Are you sure you want to block this doctor?')">
+                           Block
+                        </a>
+                    {% else %}
+                        <a href="/toggle_doctor_status/{{ doctor.id }}" 
+                           onclick="return confirm('Are you sure you want to unblock this doctor?')">
+                           Unblock
+                        </a>
+                    {% endif %}
+
+                    <a href="/delete_doctor/{{ doctor.id }}" 
+                       onclick="return confirm('Are you sure you want to delete this doctor?')">
+                       Delete
+                    </a>
                 </td>
             </tr>
             {% endfor %}
@@ -75,9 +105,12 @@
     </table>
 </div>
 
+
+
+
 <!-- Patient Section -->
 <div class="patient" style="margin-top: 40px;">
-    <h2>Patient Section </h2>
+    <h2>Patient</h2>
 </div>
 
 {% endblock %}
