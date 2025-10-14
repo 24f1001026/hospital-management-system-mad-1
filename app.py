@@ -200,7 +200,6 @@ def edit_doctor(doctor_id):
     return render_template("edit_doctor.html", doctor=doctor)
 
 
-
 @app.route('/toggle_doctor_status/<int:doctor_id>', methods=['GET','POST'])
 def toggle_seller_status(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
@@ -226,29 +225,6 @@ def delete_doctor(doctor_id):
 @app.route("/doctor_dashboard")
 def doctor_dashboard():
     return render_template("doctor_dashboard.html")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
