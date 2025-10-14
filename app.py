@@ -161,7 +161,7 @@ def create_doctor():
         email = request.form['email']
         mobile = request.form['mobile']
         password = request.form['password']
-        specialization = request.form['specialization']
+        department = request.form['department']
 
         # hash the doctor_password here for security
         hashed_password = generate_password_hash(password , method = 'pbkdf2:sha256')
@@ -173,7 +173,7 @@ def create_doctor():
             return redirect(url_for('create_doctor'))
         
         # Creating new doctor instance and adding it to the database
-        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, specialization=specialization, created_by_admin_id=session['user_id'])
+        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session['user_id'])
 
         db.session.add(new_doctor)
         db.session.commit()
@@ -194,7 +194,7 @@ def edit_doctor(doctor_id):
         doctor.mobile = request.form['mobile']
         doctor.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
 
-        doctor.specialization = request.form['specialization']
+        doctor.department = request.form['department']
 
         db.session.commit()
         flash("Doctor details updated successfully!")
@@ -210,6 +210,33 @@ def delete_doctor(doctor_id):
     db.session.commit()
     flash("Doctor deleted successfully!")
     return redirect(url_for('admin_dashboard'))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
