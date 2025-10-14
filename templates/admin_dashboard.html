@@ -80,18 +80,17 @@
                 <td>{{ doctor.status }}</td>
                 <td>
                     <a href="/edit_doctor/{{ doctor.id }}">Edit</a>
-
                     <!-- Updated toggle status button -->
                     {% if doctor.status == 'active' %}
-                        <a href="/toggle_doctor_status/{{ doctor.id }}" 
-                           onclick="return confirm('Are you sure you want to block this doctor?')">
-                           Block
-                        </a>
+                    <a href="/toggle_doctor_status/{{ doctor.id }}" 
+                    onclick="return confirm('Are you sure you want to block this doctor?')">
+                    Block
+                    </a>
                     {% else %}
-                        <a href="/toggle_doctor_status/{{ doctor.id }}" 
-                           onclick="return confirm('Are you sure you want to unblock this doctor?')">
-                           Unblock
-                        </a>
+                    <a href="/toggle_doctor_status/{{ doctor.id }}" 
+                    onclick="return confirm('Are you sure you want to unblock this doctor?')">
+                    Unblock
+                    </a>
                     {% endif %}
 
                     <a href="/delete_doctor/{{ doctor.id }}" 
