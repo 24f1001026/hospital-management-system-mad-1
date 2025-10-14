@@ -91,8 +91,6 @@ def login():
     return render_template("login.html")
 
 
-
-
 @app.route("/admin_dashboard")
 def admin_dashboard():
     doctors = Doctor.query.all()
@@ -200,8 +198,8 @@ def edit_doctor(doctor_id):
     return render_template("edit_doctor.html", doctor=doctor)
 
 
-@app.route('/toggle_doctor_status/<int:doctor_id>', methods=['GET','POST'])
-def toggle_seller_status(doctor_id):
+@app.route('/change_doctor_status/<int:doctor_id>', methods=['GET','POST'])
+def change_doctor_status(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
     if doctor.status == 'active':
         doctor.status = 'blocked'
@@ -225,7 +223,6 @@ def delete_doctor(doctor_id):
 @app.route("/doctor_dashboard")
 def doctor_dashboard():
     return render_template("doctor_dashboard.html")
-
 
 
 if __name__ == '__main__':
