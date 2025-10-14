@@ -24,12 +24,12 @@ class Doctor(db.Model):
     department_id = db.Column(db.Integer , db.ForeignKey('department.department_id') , nullable=True)
 
     # For storing specialization as A string
-    specialization = db.Column(db.String(100) , nullable=False)
+    department = db.Column(db.String(100) , nullable=False)
 
     # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
     # availability = db.Column(db.String(100) , nullable=False)
  
-    # For storing status ("active", "inactive" , "on leave" , "blocked")
+    # For storing status ("active", "inactive" , "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
     role = db.Column(db.String(50) , nullable=False , default='doctor')
 
