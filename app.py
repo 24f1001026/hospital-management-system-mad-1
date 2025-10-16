@@ -27,7 +27,7 @@ def home():
     return render_template("home.html")
 
 
-
+# Registration Route
 @app.route("/registration" , methods = ['GET' , 'POST'])
 def registration():
     if request.method == 'POST':
@@ -55,7 +55,7 @@ def registration():
         return redirect(url_for('login'))
     return render_template("registration.html")
 
-
+# Login Route
 @app.route("/login" , methods = ['GET' , 'POST'])
 def login():
     if request.method == 'POST':
@@ -75,9 +75,15 @@ def login():
         elif role == 'patient':
             user = Patient.query.filter_by(username=username).first()
 
+
         # Check Password and login user
         if user :
             if check_password_hash(user.password , password):
+                # Check if doctor or patient is blocked 
+                if (role == "doctor" or role == "patient") and user.status == 'blocked':
+                    flash("Your account has been blocked by admin. Please contact support.")
+                    return redirect(url_for('login'))
+                
                 session['user_id'] = user.id
                 session['role'] = role
                 flash(f"Login Successful!    You logged in as {role}")
