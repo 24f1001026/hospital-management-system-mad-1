@@ -43,7 +43,7 @@ def registration():
         # For Checking if the patient_username already exists or not 
         existing_user = Patient.query.filter((Patient.username == username) | (Patient.email == email)).first()
         if existing_user:
-            flash("Username or Email already exists! Please choose a different username or email.","Warning")
+            flash("Username or Email already exists! Please choose a different username or email.","warning")
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
@@ -51,7 +51,7 @@ def registration():
 
         db.session.add(new_patient)
         db.session.commit()
-        flash("Registration Successful! Please Login to Continue." ,"Success")
+        flash("Registration Successful! Please Login to Continue." ,"success")
         return redirect(url_for('login'))
     return render_template("registration.html")
 
@@ -81,18 +81,18 @@ def login():
             if check_password_hash(user.password , password):
                 # Check if doctors or patient is blocked 
                 if (role == "doctor" or role == "patient") and user.status == 'blocked':
-                    flash("Your account has been blocked by admin. Please contact support.","Warning")
+                    flash("Your account has been blocked by admin. Please contact support.","warning")
                     return redirect(url_for('login'))
                 
                 session['user_id'] = user.id
                 session['role'] = role
-                flash(f"Login Successful!    You logged in as {role}" ,"Success")
+                flash(f"Login Successful!    You logged in as {role}" ,"success")
                 return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role
             else:
-                flash("Invalid Password! Please try again.","Failure")
+                flash("Invalid Password! Please try again.","failure")
         
         else:
-            flash(f"No {role} found with that username. Please try again.","Warning")
+            flash(f"No {role} found with that username. Please try again.","warning")
     
     return render_template("login.html")
 
@@ -104,14 +104,14 @@ def login():
 def admin_dashboard():
     departments = Department.query.all()
     doctors = Doctor.query.all()
-    patient = Patient.query.all()
+    patients = Patient.query.all()
 
     total_doctors = Doctor.query.count()
     total_patients = Patient.query.count()
     total_departments = Department.query.count()
     total_appointments = Appointment.query.count()  
 
-    return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patient ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments)
+    return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patients ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments)
 
 
 
@@ -119,6 +119,7 @@ def admin_dashboard():
 @app.route("/patient_dashboard")
 def patient_dashboard():
     return render_template("patient_dashboard.html")
+
 
 
 # Create Department route
@@ -129,8 +130,7 @@ def create_department():
         department_description = request.form['department_description']
 
         # Creating new department instance and adding it to the database
-        new_department = Department(department_name=department_name,department_description=department_description,created_by_admin_id=session.get('user_id')
-)  # assuming session stores admin ID
+        new_department = Department(department_name=department_name,department_description=department_description,created_by_admin_id=session.get('user_id'))  # assuming session stores admin ID
 
         db.session.add(new_department)
         db.session.commit()
@@ -151,7 +151,7 @@ def edit_department(department_id):
         department.department_description = request.form['department_description']
 
         db.session.commit()
-        flash("Department {department.username} details updated successfully!", "info")
+        flash(f"Department {department.department_name} details updated successfully!", "success")
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_department.html", department=department)
@@ -166,7 +166,7 @@ def delete_department(department_id):
     flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
 
-# 
+
 # Create Doctor route
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
 def create_doctor():
