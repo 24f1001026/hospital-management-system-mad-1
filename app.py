@@ -55,6 +55,7 @@ def registration():
         return redirect(url_for('login'))
     return render_template("registration.html")
 
+
 # Login Route
 @app.route("/login" , methods = ['GET' , 'POST'])
 def login():
@@ -68,7 +69,7 @@ def login():
         if role == 'admin':
             user = Admin.query.filter_by(username=username).first()
 
-        elif role == 'doctors':
+        elif role == 'doctor':
             user = Doctor.query.filter_by(username=username).first()
 
         elif role == 'patient':
@@ -79,19 +80,19 @@ def login():
         if user :
             if check_password_hash(user.password , password):
                 # Check if doctors or patient is blocked 
-                if (role == "doctors" or role == "patient") and user.status == 'blocked':
-                    flash("Your account has been blocked by admin. Please contact support.")
+                if (role == "doctor" or role == "patient") and user.status == 'blocked':
+                    flash("Your account has been blocked by admin. Please contact support.","Warning")
                     return redirect(url_for('login'))
                 
                 session['user_id'] = user.id
                 session['role'] = role
-                flash(f"Login Successful!    You logged in as {role}")
-                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role   
+                flash(f"Login Successful!    You logged in as {role}" ,"Success")
+                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role
             else:
-                flash("Invalid Password! Please try again.")
+                flash("Invalid Password! Please try again.","Failure")
         
         else:
-            flash(f"No {role} found with that username. Please try again.")
+            flash(f"No {role} found with that username. Please try again.","Warning")
     
     return render_template("login.html")
 
