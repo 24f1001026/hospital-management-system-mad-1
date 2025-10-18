@@ -5,10 +5,8 @@
 <body style="background-color: #f2f2f2; font-family: Arial, sans-serif; margin: 0; height: 100vh;">
 
     <h2 style="text-align: center; margin-top: 80px;">Create Department</h2>
-
-    <form action="/create_department" method="post"
-          style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; 
-                 text-align: left; border-radius: 8px;">
+    
+    <form action="{{ url_for('create_department') }}" method="post" style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; text-align: left; border-radius: 8px;">
 
         <label for="department_name"><b>Department</b></label><br>
         <input type="text" id="department_name" name="department_name" required style="width: 100%; padding: 5px;">
@@ -24,7 +22,7 @@
         <br><br>
 
         <b>Return to Admin Dashboard 
-            <a href="/admin_dashboard" style="color: blue;">Click here</a>
+            <a href="{{ url_for('admin_dashboard') }}" style="color: blue;">Click here</a>
         </b>
     </form>
 
