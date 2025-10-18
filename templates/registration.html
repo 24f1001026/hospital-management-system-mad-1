@@ -6,9 +6,8 @@
 
 <h2 style="text-align: center; margin-top: 80px;">Register New Account</h2>
 
-<form action="registration" target="_blank" method="post"
-      style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; 
-             text-align: left; font-family: Arial, sans-serif; border-radius: 8px;">
+
+<form action="{{ url_for('registration') }}" method="post" style="background-color: #ffffff; width: 450px; margin: 50px auto; padding: 20px; text-align: left; font-family: Arial, sans-serif; border-radius: 8px;">
 
     <label for="username"><b>Select Username</b></label> <br>
     <input type="text" name="username" id="username" placeholder="Enter Your Username" required
