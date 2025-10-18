@@ -122,6 +122,7 @@ def patient_dashboard():
 
 
 
+
 # Create Department route
 @app.route("/create_department", methods=['GET', 'POST'])
 def create_department():
@@ -141,6 +142,7 @@ def create_department():
     return render_template("create_department.html")
 
 
+
 # Edit Department route
 @app.route("/edit_department/<int:department_id>", methods=['GET', 'POST'])
 def edit_department(department_id):
@@ -155,6 +157,7 @@ def edit_department(department_id):
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_department.html", department=department)
+
 
 
 # Delete Department route
