@@ -21,21 +21,19 @@ class Doctor(db.Model):
     mobile = db.Column(db.String(15) , unique=True , nullable=False)
     password = db.Column(db.String(100) , nullable=False)
 
-    department_id = db.Column(db.Integer , db.ForeignKey('department.department_id') , nullable=True)
 
-    # For storing specialization as A string
+    # For storing department as A string
     department = db.Column(db.String(100) , nullable=False)
 
     # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
-    # availability = db.Column(db.String(100) , nullable=False)
+    availability = db.Column(db.String(100) , nullable=False)
  
     # For storing status ("active", "inactive" , "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
     role = db.Column(db.String(50) , nullable=False , default='doctor')
-
+    
     # For Tracking which admin created The doctor
     created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
-
 
     # One Doctor can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='doctor', lazy=True)    
@@ -52,7 +50,7 @@ class Patient(db.Model):
     password = db.Column(db.String(100) , nullable=False)
 
     # For storing status of patient as String ("active", "inactive" , "blocked")
-    patient_status = db.Column(db.String(20) , nullable=False , default='active')
+    status = db.Column(db.String(20) , nullable=False , default='active')
     # For storing role Of User 
     role = db.Column(db.String(50) , nullable=False , default='patient')
 
@@ -89,15 +87,10 @@ class Treatment(db.Model):
     patient_id = db.Column(db.Integer , db.ForeignKey('patient.id') , nullable=False)
 
 
-
 class Department(db.Model):
     department_id = db.Column(db.Integer , primary_key=True)
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
     doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=True)
-    managed_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
-
-
-
-
+    created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
 
