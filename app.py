@@ -9,7 +9,6 @@ app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///HMS.db'
 
 db.init_app(app)
 
-
 # defining admin credentials
 def initialising_admin():
     with app.app_context():
@@ -44,7 +43,7 @@ def registration():
         # For Checking if the patient_username already exists or not 
         existing_user = Patient.query.filter((Patient.username == username) | (Patient.email == email)).first()
         if existing_user:
-            flash(" Username or Email already exists! Please choose a different username or email.")
+            flash("Username or Email already exists! Please choose a different username or email.","Warning")
             return redirect(url_for('registration'))
 
         # Create a new Patient instance and add it to the database
@@ -52,7 +51,7 @@ def registration():
 
         db.session.add(new_patient)
         db.session.commit()
-        flash("Registration Successful! Please Login to Continue." , "success")
+        flash("Registration Successful! Please Login to Continue." ,"Success")
         return redirect(url_for('login'))
     return render_template("registration.html")
 
@@ -64,8 +63,7 @@ def login():
         username = request.form['username']
         password = request.form['password']
         user = None
-
-
+        
         # defining user as role
         if role == 'admin':
             user = Admin.query.filter_by(username=username).first()
@@ -115,10 +113,12 @@ def admin_dashboard():
     return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patient ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments)
 
 
+
 # Patient Dashboard route
 @app.route("/patient_dashboard")
 def patient_dashboard():
     return render_template("patient_dashboard.html")
+
 
 # Create Department route
 @app.route("/create_department", methods=['GET', 'POST'])
@@ -128,7 +128,8 @@ def create_department():
         department_description = request.form['department_description']
 
         # Creating new department instance and adding it to the database
-        new_department = Department(department_name=department_name,department_description=department_description,managed_by_admin_id=session['user_id'])  # assuming session stores admin ID
+        new_department = Department(department_name=department_name,department_description=department_description,created_by_admin_id=session.get('user_id')
+)  # assuming session stores admin ID
 
         db.session.add(new_department)
         db.session.commit()
@@ -149,7 +150,7 @@ def edit_department(department_id):
         department.department_description = request.form['department_description']
 
         db.session.commit()
-        flash("Department details updated successfully!", "info")
+        flash("Department {department.username} details updated successfully!", "info")
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_department.html", department=department)
@@ -164,10 +165,15 @@ def delete_department(department_id):
     flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
 
-
+# 
 # Create Doctor route
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
 def create_doctor():
+# 
+    if 'user_id' not in session or session.get('role') != 'admin':
+        flash("You must be logged in as an admin to perform this action!", "danger")
+        return redirect(url_for('login'))
+    
     if request.method == 'POST':
         username = request.form['username']
         email = request.form['email']
@@ -177,23 +183,25 @@ def create_doctor():
 
         # hash the doctor_password here for security
         hashed_password = generate_password_hash(password , method = 'pbkdf2:sha256')
-
+ 
         # For Checking if the doctor_username already exists or not
         existing_doctor = Doctor.query.filter((Doctor.username == username) | (Doctor.email == email)).first()
         if existing_doctor:
             flash(" Username or Email already exists! Please choose a different username or email.")
             return redirect(url_for('create_doctor'))
-        
+         
         # Creating new doctors instance and adding it to the database
-        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session['user_id'])
-
+        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session.get('user_id')
+)
+ 
         db.session.add(new_doctor)
         db.session.commit()
-
+ 
         flash("Doctor Created Successfully!")
         return redirect(url_for('admin_dashboard'))
-        
+        # 
     return render_template("create_doctor.html")
+
 
 
 
@@ -247,65 +255,6 @@ def delete_doctor(doctor_id):
 def doctor_dashboard():
     return render_template("doctor_dashboard.html")
 
-
-
-
-@app.route('/search_for_admin', methods=['GET', 'POST'])
-def search_for_admin():
-    if request.method == 'POST':
-        search_query = request.form['search_query'].strip()
-        search_type = request.form['search_type']
-
-        results = {'doctors': [], 'patients': []}
-
-        # Perform search only if query is entered
-        if search_query:
-            if search_type in ['all', 'doctors']:
-                results['doctors'] = Doctor.query.filter(
-                    Doctor.username.ilike(f"%{search_query}%")
-                ).all()
-            if search_type in ['all', 'patients']:
-                results['patients'] = Patient.query.filter(
-                    Patient.username.ilike(f"%{search_query}%")
-                ).all()
-        else:
-            # Empty search shows all only if 'all' selected
-            if search_type == 'all':
-                results['doctors'] = Doctor.query.all()
-                results['patients'] = Patient.query.all()
-
-        return render_template('admin_dashboard.html',search_performed=True,search_query=search_query,search_type=search_type,doctors=results['doctors'],patients=results['patients'])
-
-    return redirect(url_for('admin_dashboard'))
-
-
-
-@app.route('/create_patient' , methods=['GET', 'POST'])
-def create_patient():
-    if request.method == 'POST':
-        username = request.form['username']
-        mobile = request.form['mobile']
-        email = request.form['email']
-        password = request.form['password']
-
-        # hash the patient_password here for security 
-        hashed_password = generate_password_hash(password , method = 'pbkdf2:sha256')
-
-
-        # For Checking if the patient_username already exists or not 
-        existing_user = Patient.query.filter((Patient.username == username) | (Patient.email == email)).first()
-        if existing_user:
-            flash(" Username or Email already exists! Please choose a different username or email.")
-            return redirect(url_for('create_patient'))
-
-        # Create a new Patient instance and add it to the database
-        new_patient = Patient(username=username, mobile=mobile, email=email, password=hashed_password)
-
-        db.session.add(new_patient)
-        db.session.commit()
-        flash("Patient Created Successfully!" , "success")
-        return redirect(url_for('admin_dashboard'))
-    return render_template("create_patient.html")
 
 
 if __name__ == '__main__':
