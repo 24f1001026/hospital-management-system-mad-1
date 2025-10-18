@@ -5,16 +5,53 @@
 <!-- Header -->
 <nav style="background-color: blanchedalmond; padding: 10px;">
     <h1>Admin Dashboard</h1>
-
-    <form action="/search" method="get" style="margin-top: 10px;" position="relative">
-    <input type="text" name="query" placeholder="Search...">
-    <button type="">Search</button>
-    </form>
 </nav>
 
+<!-- Search Bar Section -->
+<div style="background-color: #f8f9fa; padding: 20px; margin: 20px 0; border-radius: 5px; border: 1px solid #dee2e6;">
+    <h3>Search Users</h3>
+    <form method="POST" action="/admin_search" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        <input type="text" name="search_query" placeholder="Enter name to search..." 
+               value="{{ search_query if search_query else '' }}"
+               style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; min-width: 250px;">
+        
+        <select name="search_type" style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px;">
+            <option value="all" {{ 'selected' if search_type == 'all' else '' }}>All Users</option>
+            <option value="customers" {{ 'selected' if search_type == 'customers' else '' }}>Customers</option>
+            <option value="sellers" {{ 'selected' if search_type == 'sellers' else '' }}>Sellers</option>
+        </select>
+        
+        <button type="submit" style="padding: 8px 16px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">
+            Search
+        </button>
+        
+        <a href="/admin_dashboard" style="padding: 8px 16px; background-color: #6c757d; color: white; text-decoration: none; border-radius: 4px;">
+            Clear Search
+        </a>
+    </form>
+    
+    {% if search_performed %}
+    <div style="margin-top: 15px; padding: 10px; background-color: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px;">
+        <strong>Search Results for "{{ search_query }}" in {{ search_type.replace('_', ' ').title() }}:</strong>
+        <br>
+        <small>Found {{ (search_results.customers|length if search_results else customers|length) + (search_results.sellers|length if search_results else sellers|length) }} total results</small>
+    </div>
+    {% endif %}
+</div>
 
+<button onclick="location.href='/create_seller'" style="margin-bottom: 20px; padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer;">Create New Seller</button>
+
+# Details 
 <div>
-    <p style="font-family: Arial, sans-serif;"><b>Welcome to the Admin Dashboard!</b></p>
+    <p style="font-family: Arial, sans-serif;"><b>Welcome to the Admin Dashboard!</b><p>
+    <p><b>Here is the summary of your HMS </b></p>
+    
+    <div class="dashboard-summary" style="background-color: azure;">
+        <p>Total Doctors: {{ total_doctors }}</p>
+        <p>Total Patients: {{ total_patients }}</p>
+        <p>Total Departments: {{ total_departments }}</p>
+        <p>Total Appointments: {{ total_appointments }}</p>
+    </div>
 </div>
 
 
@@ -115,6 +152,6 @@
             </tr>
             {% endfor %}
         </tbody>
-    </div>
+    </table>
 </div>
 {% endblock %}
