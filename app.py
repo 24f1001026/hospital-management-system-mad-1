@@ -115,12 +115,6 @@ def admin_dashboard():
 
 
 
-# Patient Dashboard route
-@app.route("/patient_dashboard")
-def patient_dashboard():
-    return render_template("patient_dashboard.html")
-
-
 
 
 # Create Department route
@@ -168,6 +162,7 @@ def delete_department(department_id):
     db.session.commit()
     flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
+
 
 
 # Create Doctor route
@@ -259,6 +254,14 @@ def delete_doctor(doctor_id):
 def doctor_dashboard():
     return render_template("doctor_dashboard.html")
 
+
+
+
+
+# Patient Dashboard route
+@app.route("/patient_dashboard")
+def patient_dashboard():
+    return render_template("patient_dashboard.html")
 
 
 if __name__ == '__main__':
