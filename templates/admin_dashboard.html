@@ -76,13 +76,13 @@
                 <td>{{doctor.mobile}}</td>
                 <td>{{doctor.department}}</td>
                 <td>{{ doctor.status}}</td>
-                <td><a href="/edit_doctor/{{ doctor.id}}">Edit</a>
+                <td><a href="/edit_doctor/{{ doctor.id}}" style="padding: 5px 10px; background-color: #007bff; color: white; border-radius: 5px; text-decoration: none; margin-right: 5px">Edit</a>
                     {% if doctor.status == 'active' %}
-                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Are you sure you want to block this doctor?')"> Block</a>
+                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Are you sure you want to block this doctor?')" style="padding: 5px 10px; background-color: #ffc107; color: black; border-radius: 5px; text-decoration: none; margin-right: 5px;"> Block</a>
                     {% else %}
-                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Are you sure you want to unblock this doctor?')">Unblock </a>
+                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Are you sure you want to unblock this doctor?')"  style="padding: 5px 10px; background-color: #28a745; color: white; border-radius: 5px; text-decoration: none; margin-right: 5px;">Unblock </a>
                     {% endif %}
-                    <a href="/delete_doctor/{{ doctor.id }}" onclick="return confirm('Are you sure you want to delete this doctor?')"> Delete </a>
+                    <a href="/delete_doctor/{{ doctor.id }}" onclick="return confirm('Are you sure you want to delete this doctor?')" style="padding: 5px 10px; background-color: #dc3545; color: white; border-radius: 5px; text-decoration: none;"> Delete </a>
                 </td>
             </tr>
             {% endfor %}
