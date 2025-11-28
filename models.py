@@ -21,25 +21,21 @@ class Doctor(db.Model):
     mobile = db.Column(db.String(15) , unique=True , nullable=False)
     password = db.Column(db.String(100) , nullable=False)
 
-
     # For storing department as A string
-    department = db.Column(db.String(100) , nullable=False)
+    department = db.Column(db.String(100) , nullable=True)
 
-    # For Storing availability as A string (e.g., "Mon-Fri 9am-5pm")
-    availability = db.Column(db.String(100) , nullable=False)
+    # For Storing availability as A string
+    availability = db.Column(db.String(100) , nullable=True)
  
-    # For storing status ("active", "inactive" , "blocked")
+    # For storing status ("Active", "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
     role = db.Column(db.String(50) , nullable=False , default='doctor')
     
     # For Tracking which admin created The doctor
-    created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
+    created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=True)
 
-    # One Doctor can have many Appointments   1-to-Many
-    appointment = db.relationship('Appointment', backref='doctor', lazy=True)    
-
-    # One Doctor can have many Treatments   1-to-Many
-    treatment = db.relationship('Treatment', backref='doctor', lazy=True)
+    appointments = db.relationship('Appointment', backref='doctor', lazy=True)
+    treatments = db.relationship('Treatment', backref='doctor', lazy=True)
 
 
 class Patient(db.Model):
@@ -49,18 +45,14 @@ class Patient(db.Model):
     mobile = db.Column(db.String(15) , unique=True , nullable=False)
     password = db.Column(db.String(100) , nullable=False)
 
-    # For storing status of patient as String ("active", "inactive" , "blocked")
+    # For storing status of patient as String ("active", "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
     # For storing role Of User 
     role = db.Column(db.String(50) , nullable=False , default='patient')
 
-
-    # For linking patient to their treatment records  (1-1 relationship)
-    patient_treatment_id = db.Column(db.Integer, db.ForeignKey('treatment.treatment_id'), nullable=True)
-
     # One Patient can have many Appointments   1-to-Many
     appointment = db.relationship('Appointment', backref='patient', lazy=True)
-
+    treatments = db.relationship('Treatment', backref='patient', lazy=True)
 
 class Appointment(db.Model):
     appointment_id = db.Column(db.Integer , primary_key=True)
@@ -72,6 +64,7 @@ class Appointment(db.Model):
 
     # For Storing sAatus ("Booked", "Completed", "Cancelled")
     appointment_status = db.Column(db.String(20) , nullable=False , default='Booked')
+    treatment = db.relationship('Treatment', backref='appointment', uselist=False)
 
 
 class Treatment(db.Model):
@@ -91,6 +84,5 @@ class Department(db.Model):
     department_id = db.Column(db.Integer , primary_key=True)
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
-    doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=True)
-    created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=False)
+    created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=True)
 
