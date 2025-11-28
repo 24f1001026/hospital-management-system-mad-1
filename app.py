@@ -68,36 +68,39 @@ def login():
         # defining user as role
         if role == 'admin':
             user = Admin.query.filter_by(username=username).first()
-
         elif role == 'doctor':
             user = Doctor.query.filter_by(username=username).first()
-
         elif role == 'patient':
             user = Patient.query.filter_by(username=username).first()
-
 
         # Check Password and login user
         if user :
             if check_password_hash(user.password , password):
                 # Check if doctors or patient is blocked 
                 if (role == "doctor" or role == "patient") and user.status == 'blocked':
-                    flash("Your account has been blocked by admin. Please contact support.","warning")
+                    flash("Your account has been blocked by admin. Please contact support.","danger")
                     return redirect(url_for('login'))
                 
+                # Storing login sessions information
                 session['user_id'] = user.id
                 session['role'] = role
-                flash(f"Login Successful!    You logged in as {role}" ,"success")
-                return redirect(url_for(f"{role}_dashboard"))            # redirect to dhashborad of respective role
+                flash(f"Login Successful! You logged in as {role}" ,"success")
+
+                # redirect to dhashborad of respective role
+                if role == "admin":
+                    return redirect(url_for("admin_dashboard"))
+                if role == "doctor":
+                    return redirect(url_for("doctor_dashboard", doctor_id=user.id))
+                if role == "patient":
+                    return redirect(url_for("patient_dashboard", patient_id=user.id))  
+                
             else:
-                flash("Invalid Password! Please try again.","failure")
+                flash("Invalid Password! Please try again.","danger")
         
         else:
-            flash(f"No {role} found with that username. Please try again.","warning")
+            flash(f"No {role} found with that username. Please try again.","danger")
     
     return render_template("login.html")
-
-
-
 
 # Admin Dashboard route
 @app.route("/admin_dashboard")
@@ -112,10 +115,6 @@ def admin_dashboard():
     total_appointments = Appointment.query.count()  
 
     return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patients ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments)
-
-
-
-
 
 # Create Department route
 @app.route("/create_department", methods=['GET', 'POST'])
@@ -135,8 +134,6 @@ def create_department():
         
     return render_template("create_department.html")
 
-
-
 # Edit Department route
 @app.route("/edit_department/<int:department_id>", methods=['GET', 'POST'])
 def edit_department(department_id):
@@ -147,7 +144,7 @@ def edit_department(department_id):
         department.department_description = request.form['department_description']
 
         db.session.commit()
-        flash(f"Department {department.department_name} details updated successfully!", "success")
+        flash(f"Department {department.department_name} details updated successfully!", "primary")
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_department.html", department=department)
@@ -163,15 +160,14 @@ def delete_department(department_id):
     flash("Department deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
 
-
-
 # Create Doctor route
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
 def create_doctor():
-# 
     if 'user_id' not in session or session.get('role') != 'admin':
         flash("You must be logged in as an admin to perform this action!", "danger")
         return redirect(url_for('login'))
+    
+    departments = Department.query.all()                                 #for Feching all departments for dropdown selection
     
     if request.method == 'POST':
         username = request.form['username']
@@ -186,20 +182,19 @@ def create_doctor():
         # For Checking if the doctor_username already exists or not
         existing_doctor = Doctor.query.filter((Doctor.username == username) | (Doctor.email == email)).first()
         if existing_doctor:
-            flash(" Username or Email already exists! Please choose a different username or email.")
+            flash(" Username or Email already exists! Please choose a different username or email." , "danger")
             return redirect(url_for('create_doctor'))
          
         # Creating new doctors instance and adding it to the database
-        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session.get('user_id')
-)
+        new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session.get('user_id'))
  
         db.session.add(new_doctor)
         db.session.commit()
  
-        flash("Doctor Created Successfully!")
+        flash("Doctor Created Successfully!" , "success")
         return redirect(url_for('admin_dashboard'))
-        # 
-    return render_template("create_doctor.html")
+
+    return render_template("create_doctor.html",departments=departments)
 
 
 
@@ -214,11 +209,10 @@ def edit_doctor(doctor_id):
         doctors.email = request.form['email']
         doctors.mobile = request.form['mobile']
         doctors.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
-
         doctors.department = request.form['department']
 
         db.session.commit()
-        flash("Doctor details updated successfully!")
+        flash("Doctor details updated successfully!" , "success")
         return redirect(url_for('admin_dashboard'))
 
     return render_template("edit_doctor.html", doctors=doctors)
@@ -230,38 +224,53 @@ def change_doctor_status(doctor_id):
     doctors = Doctor.query.get_or_404(doctor_id)
     if doctors.status == 'active':
         doctors.status = 'blocked'
-        flash(f"Doctor {doctors.username} has been blocked!")
+        flash(f"Doctor {doctors.username} has been blocked!" , "danger")
     else:
         doctors.status = 'active'
-        flash(f"Doctor {doctors.username} has been unblocked!")
+        flash(f"Doctor {doctors.username} has been unblocked!" , "success")
     
     db.session.commit()
     return redirect(url_for('admin_dashboard'))
 
 
-# Delete Doctor route
+#Delete Doctor route
 @app.route("/delete_doctor/<int:doctor_id>" , methods = ['GET','POST'])
 def delete_doctor(doctor_id):
     doctors = Doctor.query.get_or_404(doctor_id)
     db.session.delete(doctors)
     db.session.commit()
-    flash("Doctor deleted successfully!")
+    flash("Doctor deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
 
 
-# Doctor Dashboard route
-@app.route("/doctor_dashboard")
-def doctor_dashboard():
-    return render_template("doctor_dashboard.html")
 
 
 
+#doctor Dashboard route
+@app.route('/doctor/<int:doctor_id>')
+def doctor_dashboard(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+    appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
+    return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
 
-# Patient Dashboard route
-@app.route("/patient_dashboard")
-def patient_dashboard():
-    return render_template("patient_dashboard.html")
+
+# patient Dashboard route
+@app.route("/patient/<int:patient_id>")
+def patient_dashboard(patient_id):
+    patient = Patient.query.get_or_404(patient_id)
+    appointments = Appointment.query.filter_by(patient_id=patient_id).all()
+    treatments = Treatment.query.filter_by(patient_id=patient_id).all()
+    return render_template("patient_dashboard.html", patient=patient, appointments=appointments, treatments=treatments)
+
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("You have been logged out successfully!", "success")
+    return redirect(url_for("login"))
+
 
 
 if __name__ == '__main__':
