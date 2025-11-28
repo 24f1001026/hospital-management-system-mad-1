@@ -21,10 +21,11 @@ def initialising_admin():
             db.session.add(admin)
             db.session.commit()
 
+
+
 @app.route("/")
 def home():
     return render_template("home.html")
-
 
 
 # Registration Route
@@ -253,8 +254,6 @@ def doctor_dashboard(doctor_id):
     appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
-
-
 # patient Dashboard route
 @app.route("/patient/<int:patient_id>")
 def patient_dashboard(patient_id):
@@ -270,8 +269,6 @@ def logout():
     session.clear()
     flash("You have been logged out successfully!", "success")
     return redirect(url_for("login"))
-
-
 
 if __name__ == '__main__':
     initialising_admin()
