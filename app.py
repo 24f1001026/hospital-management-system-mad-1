@@ -1,6 +1,10 @@
 from flask import Flask , render_template , request , url_for , redirect , flash , session 
 from models import db , Admin , Doctor , Patient , Appointment , Treatment , Department
 from werkzeug.security import generate_password_hash , check_password_hash
+from datetime import datetime, timedelta
+import json
+
+
 
 app = Flask(__name__)
 
@@ -20,6 +24,16 @@ def initialising_admin():
             admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password=hashed_password)
             db.session.add(admin)
             db.session.commit()
+
+
+# Add these methods
+def get_availability(self):
+    if self.availability:
+        return json.loads(self.availability)
+    return []
+
+def set_availability(self, avail_list):
+    self.availability = json.dumps(avail_list)
 
 @app.route("/")
 def home():
@@ -213,6 +227,7 @@ def create_doctor():
 @app.route("/edit_doctor/<int:doctor_id>" , methods = ['GET' , 'POST'])
 def edit_doctor(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
+    departments = Department.query.all()  # Fetch all departments
 
     if request.method == 'POST':
         doctor.username = request.form['username']
@@ -225,7 +240,7 @@ def edit_doctor(doctor_id):
         flash(f"Doctor {doctor.username} details updated successfully!" , "success")
         return redirect(url_for('admin_dashboard'))
 
-    return render_template("edit_doctor.html", doctor=doctor)
+    return render_template("edit_doctor.html", doctor=doctor , departments=departments)
 
 
 # Change Doctor Status route (block/unblock)
@@ -252,18 +267,34 @@ def delete_doctor(doctor_id):
     flash(f"Doctor {doctors.username} deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
 
-@app.route('/doctor/availability/<int:doctor_id>', methods=['GET', 'POST'])
+
+@app.route("/doctor_availability/<int:doctor_id>", methods=['GET', 'POST'])   # by AI
 def doctor_availability(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
 
+    # Generate next 7 days
+    today = datetime.today()
+    next_7_days = [(today + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
+
     if request.method == 'POST':
-        availability = request.form.get('availability')
-        doctor.availability = availability
+        selected_days = request.form.getlist('days')  # list of dates selected
+        selected_times = request.form.getlist('time')  # corresponding times selected
+
+        # Combine days and times
+        availability_list = []
+        for day, time in zip(selected_days, selected_times):
+            availability_list.append({"date": day, "time": time})
+
+        # Save as JSON string in doctor table
+        doctor.set_availability(availability_list)
         db.session.commit()
         flash("Availability updated successfully!", "success")
-        return redirect(url_for('doctor_dashboard', doctor_id=doctor.id))
+        return redirect(url_for('doctor_dashboard', doctor_id=doctor_id))
 
-    return render_template("doctor_availability.html", doctor=doctor)
+    # GET method: pass current availability
+    current_availability = doctor.get_availability()  # list of dicts
+
+    return render_template("doctor_availability.html" ,doctor=doctor, next_7_days=next_7_days, current_availability=current_availability)
 
 
 #doctor Dashboard route
@@ -316,4 +347,3 @@ def logout():
 if __name__ == '__main__':
     initialising_admin()
     app.run(debug=True, port=8000)
-
