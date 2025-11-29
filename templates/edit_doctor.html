@@ -25,9 +25,14 @@
     <input type="password" id="password" name="password" value="" required style="width: 100%; padding: 5px;">
     <br><br>
 
+     
     <label for="department"><b>Department</b></label><br>
-    <input type="text" id="department" name="department" value="{{ doctor.department }}" required style="width: 100%; padding: 5px;">
-    <br><br>
+    <select id="department" name="department" required style="width: 100%; padding: 5px;">
+    <option value="disabled selected"> Select Department </option>
+    {% for dept in departments %}
+    <option value="{{ dept.department_name }}">{{ dept.department_name }}</option>
+    {% endfor %}
+    </select>
 
     <input type="submit" value="Update Doctor" 
            style="width: 100%; padding: 7px; background-color: blue; color: white; border: none;">
