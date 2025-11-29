@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Header -->
+<nav class="p-3 mb-2 bg-secondary text-white" style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+    <h1>Admin Dashboard</h1>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
+</nav>
+
+<!-- Search Box -->
+<div class="card p-3 mt-4">
+    <form action="{{ url_for('admin_search') }}" method="POST" class="d-flex mt-3">
+        <input type="text" name="search" class="form-control me-2" placeholder="Enter username..." required>
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+<!-- Doctor Results -->
+<div class="doctor mt-4">
+    <h2>Doctors</h2>
+
+    {% if doctors %}
+    <table border="2" cellpadding="8" style="margin-top:10px; width:100%;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Mobile No</th>
+                <th>Department</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for doctor in doctors %}
+            <tr>
+                <td>{{ doctor.id }}</td>
+                <td>{{ doctor.username }}</td>
+                <td>{{ doctor.email }}</td>
+                <td>{{ doctor.mobile }}</td>
+                <td>{{ doctor.department }}</td>
+                <td>{{ doctor.status }}</td>
+
+                <td>
+                    <a href="/edit_doctor/{{ doctor.id }}" class="btn btn-info">Edit</a>
+
+                    {% if doctor.status == 'active' %}
+                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Block this doctor?')" class="btn btn-warning">Block</a>
+                    {% else %}
+                    <a href="/change_doctor_status/{{ doctor.id }}" onclick="return confirm('Unblock this doctor?')" class="btn btn-success">Unblock</a>
+                    {% endif %}
+
+                    <a href="/delete_doctor/{{ doctor.id }}" onclick="return confirm('Delete this doctor?')" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p>No doctors found.</p>
+    {% endif %}
+</div>
+
+<!-- Patient Results -->
+<div class="patient mt-5">
+    <h2>Patients</h2>
+
+    {% if patients %}
+    <table border="1" cellpadding="8" cellspacing="0" style="margin-top:10px; width:100%;">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Mobile No</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for patient in patients %}
+            <tr>
+                <td>{{ patient.id }}</td>
+                <td>{{ patient.username }}</td>
+                <td>{{ patient.email }}</td>
+                <td>{{ patient.mobile }}</td>
+
+                <td>
+                    <a href="/edit_patient/{{ patient.id }}" class="btn btn-info">Edit</a>
+                    <a href="/delete_patient/{{ patient.id }}" onclick="return confirm('Delete this patient?')" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% else %}
+    <p>No patients found.</p>
+    {% endif %}
+</div>
+
+<!-- Back Button -->
+<div class="mt-4">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary">Back to Dashboard</a>
+</div>
+
+{% endblock %}
