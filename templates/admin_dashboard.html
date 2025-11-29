@@ -17,15 +17,46 @@
 </div>
 
 <!-- Details  -->
-<div>
+ <div>
     <h2 style="font-family: Arial, sans-serif;"><b>Welcome Admin !!!! </b></h2>
     <p><b>Here is the summary of your Hospital Management System </b></p>
-    <div class="dashboard-summary" style="background-color: azure;">
-        <p>Total Doctors: {{ total_doctors }}</p>
-        <p>Total Patients: {{ total_patients }}</p>
-        <p>Total Departments: {{ total_departments }}</p>
-        <p>Total Appointments: {{ total_appointments }}</p>
-    </div>
+    
+  <!-- Summary Card -->
+  <div class="card shadow-sm">
+    <div class="card-body">
+      <div class="row">
+        
+        <!-- Total Doctors -->
+        <div class="col-md-3 col-sm-6 mb-3">
+          <div class="p-3 bg-light rounded text-center">
+            <h6 class="text-primary fw-bold">Total Doctors</h6>
+            <h4>{{ total_doctors }}</h4>
+          </div>
+        </div>
+
+        <!-- Total Patients -->
+        <div class="col-md-3 col-sm-6 mb-3">
+          <div class="p-3 bg-light rounded text-center">
+            <h6 class="text-success fw-bold">Total Patients</h6>
+            <h4>{{ total_patients }}</h4>
+          </div>
+        </div>
+
+        <!-- Total Departments -->
+        <div class="col-md-3 col-sm-6 mb-3">
+          <div class="p-3 bg-light rounded text-center">
+            <h6 class="text-info fw-bold">Total Departments</h6>
+            <h4>{{ total_departments }}</h4>
+          </div>
+        </div>
+
+        <!-- Total Appointments -->
+        <div class="col-md-3 col-sm-6 mb-3">
+          <div class="p-3 bg-light rounded text-center">
+            <h6 class="text-warning fw-bold">Total Appointments</h6>
+            <h4>{{ total_appointments }}</h4>
+          </div>
+        </div>
 </div>
 
 
