@@ -1,41 +1,55 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hospital Management System - Home</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.0.0/dist/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    <title>Hospital Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" 
+rel="stylesheet">
+
 </head>
+
 <body>
-    <h1>Welcome to Apolo Life </h1>
+<div>
+    <h1 class="text-center" >Welcome to Hospital Management System</h1>
+    <p></p>
 
-    <header>
-  <nav class="navbar navbar-expand-lg navbar-light bg-light">
-  <a class="navbar-brand" href="#">Navbar</a>
-  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNavAltMarkup" aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
-  </button>
-  <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-    <div class="navbar-nav">
-      <a class="nav-item nav-link active" href="#">Login<span class="sr-only">(current)</span></a>
-      <a class="nav-item nav-link" href="#">Features</a>
-      <a class="nav-item nav-link" href="#">Pricing</a>
-      <a class="nav-item nav-link disabled" href="#">Disabled</a>
+    <div class="mx-auto p-2" style="width: 300px;">
+        <button class="btn btn-primary btn-lg" onclick="location.href='{{ url_for('login') }}'">Login</button>
+        <button class="btn btn-secondary btn-lg" onclick="location.href='{{ url_for('registration') }}'">Register</button>
     </div>
-  </div>
-</nav>
-  
-   This is header
-    </header>
+</div>
 
-    <main>
-        This is main 
-    </main>
-
-    <footer>
-        This is footer
-    </footer>
-
-
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
+<hr>
+
+<h2>About Hospital Management System</h2>
+<p>This application is designed to digitally manage and streamline hospital operations, replacing 
+traditional manual record-keeping with an efficient and organized system. It provides a structured 
+platform for managing patients, doctors, appointments, and treatment records. The system supports 
+three types of users: Admin, Doctors, and Patients, each having different roles and levels of access.
+</p>
+
+<p>Overall, this Hospital Management System aims to provide a reliable, user-friendly, and secure 
+digital solution for managing hospital workflows. It enhances efficiency, reduces errors, and 
+improves communication between hospital staff, doctors, and patients.</p>
+
+<hr>
+<br>
+<h2>About Developer</h2>
+<p>My name is Ayush Kumar Singh, and I am originally from Varanasi. I am a learner of IITM BS program 
+since 2024. Currently I am in diploma level . It's my 3rd term . <br>I also pursuing my B.Sc Mathematics 
+from University of Allahabad.<br></p>
+<br><br><br><br><br><br><br><br>
+
+
+<footer class="text-center" >
+    <div style="margin-top: 20px; font-size: 14px;">
+        Developed by <b>Ayush Kumar Singh</b> | &copy; 2025 All rights reserved.
+    </div>
+</footer>
 </html>
+
