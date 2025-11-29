@@ -252,6 +252,18 @@ def delete_doctor(doctor_id):
     flash(f"Doctor {doctors.username} deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
 
+@app.route('/doctor/availability/<int:doctor_id>', methods=['GET', 'POST'])
+def doctor_availability(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    if request.method == 'POST':
+        availability = request.form.get('availability')
+        doctor.availability = availability
+        db.session.commit()
+        flash("Availability updated successfully!", "success")
+        return redirect(url_for('doctor_dashboard', doctor_id=doctor.id))
+
+    return render_template("doctor_availability.html", doctor=doctor)
 
 
 #doctor Dashboard route
@@ -261,23 +273,6 @@ def doctor_dashboard(doctor_id):
     appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
-
-# Edit patient route
-@app.route("/edit_patient/<int:patient_id>" , methods = ['GET' , 'POST'])
-def edit_patient(patient_id):
-    patient = Patient.query.get_or_404(patient_id)
-
-    if request.method == 'POST':
-        patient.username = request.form['username']
-        patient.email = request.form['email']
-        patient.mobile = request.form['mobile']
-        patient.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
-
-        db.session.commit()
-        flash(f"patient {patient.username} details updated successfully!" , "success")
-        return redirect(url_for('admin_dashboard'))
-
-    return render_template("edit_patient.html", patient=patient)
 
 # change patients Status route 
 @app.route('/change_patient_status/<int:patient_id>', methods=['GET','POST'])
