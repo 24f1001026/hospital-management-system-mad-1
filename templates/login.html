@@ -38,7 +38,16 @@
 
     <div style="text-align: center;">
         <b>Don't have an account? 
-            <a href="registration.html" target="_blank" style="color: blue">Register (only for Patient!)</a>
+            <a href="{{ url_for('registration') }}" style="color: blue">Register (only for Patient!)</a>
         </b>
     </div>
+
+    <br>
+    
+    <div style="text-align: center;">
+    <b>
+        <a href="{{ url_for('home') }}" style="color: blue;">Click here to return to the Home page</a>
+    </b>
+    </div>
+
 {% endblock %}
