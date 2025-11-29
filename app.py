@@ -262,9 +262,22 @@ def doctor_dashboard(doctor_id):
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
 
+# Edit patient route
+@app.route("/edit_patient/<int:patient_id>" , methods = ['GET' , 'POST'])
+def edit_patient(patient_id):
+    patient = Patient.query.get_or_404(patient_id)
 
+    if request.method == 'POST':
+        patient.username = request.form['username']
+        patient.email = request.form['email']
+        patient.mobile = request.form['mobile']
+        patient.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
 
+        db.session.commit()
+        flash(f"patient {patient.username} details updated successfully!" , "success")
+        return redirect(url_for('admin_dashboard'))
 
+    return render_template("edit_patient.html", patient=patient)
 
 # change patients Status route 
 @app.route('/change_patient_status/<int:patient_id>', methods=['GET','POST'])
@@ -279,7 +292,6 @@ def change_patient_status(patient_id):
     
     db.session.commit()
     return redirect(url_for('admin_dashboard'))
-
 
 
 #Delete patient route
