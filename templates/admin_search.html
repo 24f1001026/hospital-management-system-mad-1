@@ -90,6 +90,13 @@
 
                 <td>
                     <a href="/edit_patient/{{ patient.id }}" class="btn btn-info">Edit</a>
+
+                    {% if patient.status == 'active' %}
+                    <a href="/change_patient_status/{{ patient.id }}" onclick="return confirm('Are you sure you want to block this patient ?')" class="btn btn-warning"> Block</a>
+                    {% else %}
+                    <a href="/change_patient_status/{{ patient.id }}" onclick="return confirm('Are you sure you want to unblock this patient?')" class="btn btn-success">Unblock </a>
+                    {% endif %}
+ 
                     <a href="/delete_patient/{{ patient.id }}" onclick="return confirm('Delete this patient?')" class="btn btn-danger">Delete</a>
                 </td>
             </tr>
