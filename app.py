@@ -21,8 +21,6 @@ def initialising_admin():
             db.session.add(admin)
             db.session.commit()
 
-
-
 @app.route("/")
 def home():
     return render_template("home.html")
@@ -242,6 +240,25 @@ def delete_doctor(doctor_id):
     db.session.commit()
     flash("Doctor deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
+
+
+# search route for Admin
+@app.route("/admin_search", methods=["GET", "POST"])
+def admin_search():
+    doctors = []
+    patients = []
+
+    if request.method == "POST":
+        search_query = request.form.get("search", "").strip()
+        if search_query:
+            # Search doctors by name
+            doctors = Doctor.query.filter(Doctor.username.ilike(f"%{search_query}%")).all()
+            # Search patients by name
+            patients = Patient.query.filter(Patient.username.ilike(f"%{search_query}%")).all()
+
+    return render_template("admin_search.html", doctors=doctors, patients=patients)
+
+
 
 
 
