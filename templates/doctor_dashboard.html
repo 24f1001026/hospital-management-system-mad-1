@@ -1,6 +1,120 @@
 {% extends "base.html" %}
-{% block title %}Doctor Dashboard{% endblock %}
-
 {% block content %}
-Welcome Doctor
+
+<!-- Header -->
+<nav
+  class="p-3 mb-2 bg-secondary text-white"
+  style="
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+  "
+>
+  <h1>Doctor Dashboard</h1>
+  <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
+</nav>
+
+<!-- Doctor Information -->
+<div class="doctor-info-box mb-4">
+  <h4 class="fw-bold">Welcome, Dr. {{ doctor.username }}</h4>
+  <p><strong>Email:</strong> {{ doctor.email }}</p>
+  <p><strong>Mobile:</strong> {{ doctor.mobile }}</p>
+  <p><strong>Department:</strong> {{ doctor.department }}</p>
+  <p>
+    <strong>Status:</strong>
+    {% if doctor.status == 'active' %}
+    <span class="badge bg-success">Active</span>
+    {% else %}
+    <span class="badge bg-danger">Blocked</span>
+    {% endif %}
+  </p>
+</div>
+
+<!-- Dashboard Cards -->
+<div class="row">
+  <!-- Total Appointments -->
+  <div class="col-md-4 mb-3">
+    <div class="dashboard-card">
+      <h5>Total Appointments</h5>
+      <h2 class="text-primary">{{ doctor.appointments|length }}</h2>
+    </div>
+  </div>
+
+  <!-- Completed Treatments -->
+  <div class="col-md-4 mb-3">
+    <div class="dashboard-card">
+      <h5>Total Treatments</h5>
+      <h2 class="text-success">{{ doctor.treatments|length }}</h2>
+    </div>
+  </div>
+  
+  
+<!-- Availability -->
+  <div class="col-md-4 mb-3">
+    <div class="dashboard-card">
+      <h5>Availability</h5>
+      {% if doctor.get_availability() %}
+      <ul style="list-style: none; padding-left: 0">
+        {% for slot in doctor.get_availability() %}
+        <li>
+          {{ slot.date }} {% if slot.time %} - {{ slot.time }} {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="text-info">Not Set</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Appointments Table -->
+  <div class="dashboard-card mt-4">
+    <h4 class="fw-bold mb-3">Your Appointments</h4>
+
+    {% if doctor.appointments %}
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>ID</th>
+            <th>Patient</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in doctor.appointments %}
+          <tr>
+            <td>{{ a.appointment_id }}</td>
+            <td>{{ a.patient.username }}</td>
+            <td>{{ a.appointment_date }}</td>
+            <td>{{ a.appointment_time }}</td>
+            <td>
+              {% if a.appointment_status == "Booked" %}
+              <span class="badge bg-primary">Booked</span>
+              {% elif a.appointment_status == "Completed" %}
+              <span class="badge bg-success">Completed</span>
+              {% else %}
+              <span class="badge bg-danger">Cancelled</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No appointments found.</p>
+    {% endif %}
+  </div>
+</div>
+
+
+<div>
+<h4 class="fw-bold mb-3">Update Your availability</h4>
+  <a
+    href="{{ url_for('doctor_availability', doctor_id=doctor.id) }}"
+    class="btn btn-info mb-3">Update Availability</a></div>
 {% endblock %}
