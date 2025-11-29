@@ -1,22 +1,29 @@
-{% extends "base.html" %} 
+{% extends "base.html" %}
 {% block content %}
+
 <h2>Set Your Availability for Next 7 Days</h2>
 <form method="POST">
     {% for day in next_7_days %}
+    {% set times = current_availability[day] if day in current_availability else {} %}
+    <div class="mb-3 d-flex align-items-center gap-2">
+        <!-- Checkbox for enabling day -->
         <div class="form-check">
-            <input class="form-check-input" type="checkbox" name="days" value="{{ day }}" id="day{{ loop.index }}"
-            {% for av in current_availability %}
-                {% if av.date == day %} checked {% endif %}
-            {% endfor %}>
-            <label class="form-check-label" for="day{{ loop.index }}">
-                {{ day }}
-            </label>
-
-            <input type="time" name="time" value="{% for av in current_availability %}{% if av.date == day %}{{ av.time }}{% endif %}{% endfor %}" class="form-control" >
+            <input class="form-check-input" type="checkbox" name="{{ day }}_enabled" id="{{ day }}_enabled" {% if times %}checked{% endif %}>
+            <label class="form-check-label fw-bold" for="{{ day }}_enabled">{{ day }}</label>
         </div>
-    {% endfor %}
 
-    <button type="submit" class="btn btn-primary mt-3">Update Availability</button>
+    <!-- Start Time Input -->
+    <div class="flex-grow-1">
+        <input type="time" name="{{ day }}_start" class="form-control" placeholder="Start Time" value="{{ times.get('start','') }}">
+    </div>
+
+    <!-- End Time Input -->
+    <div class="flex-grow-1">
+        <input type="time" name="{{ day }}_end" class="form-control" placeholder="End Time" value="{{ times.get('end','') }}">
+    </div>
+</div>
+{% endfor %}
+<button type="submit" class="btn btn-primary mt-3">Save Availability</button>
+
 </form>
-
 {% endblock %}
