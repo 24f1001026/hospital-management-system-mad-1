@@ -3,12 +3,18 @@
 {% block content %}
 
 <!-- Header -->
-<nav class="text-bg-primary p-3" style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+<nav class="p-3 mb-2 bg-secondary text-white" style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
     <h1>Admin Dashboard</h1>
     <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
 </nav>
 
-
+<!-- Admin Search Box -->
+<div class="card p-3 mt-4">
+    <form action="{{ url_for('admin_search') }}" method="POST" class="d-flex mt-3">
+        <input type="text" name="search" class="form-control me-2" placeholder="Enter username..." required>
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div>
 
 <!-- Details  -->
 <div>
@@ -95,8 +101,6 @@
     </table>
 </div>
 
-
-
 <!-- Patient Section -->
 <div class="patient" style="margin-top: 40px;">
     <h2>Patient</h2>
@@ -125,8 +129,6 @@
                 </td>
             </tr>
             {% endfor %}
-
-
 
 
         </tbody>
