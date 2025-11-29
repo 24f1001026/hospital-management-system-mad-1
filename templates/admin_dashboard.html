@@ -104,7 +104,7 @@
 <!-- Patient Section -->
 <div class="patient" style="margin-top: 40px;">
     <h2>Patient</h2>
-    <button onclick="location.href='/create_patient'">Create New Patient</button>
+    <button onclick="location.href='/registration'">Create New Patient</button>
     <table border="1" cellpadding="8" cellspacing="0" style="margin-top:10px; width:100%;">
         <thead>
             <tr>
@@ -124,6 +124,12 @@
                 <td>{{ patient.mobile }}</td>
                 <td>
                     <a href="/edit_patient/{{ patient.id }}" class="btn btn-info">Edit</a>
+
+                    {% if patient.status == 'active' %}
+                    <a href="/change_patient_status/{{ patient.id }}" onclick="return confirm('Are you sure you want to block this patient ?')" class="btn btn-warning"> Block</a>
+                    {% else %}
+                    <a href="/change_patient_status/{{ patient.id }}" onclick="return confirm('Are you sure you want to unblock this patient?')" class="btn btn-success">Unblock </a>
+                    {% endif %}
                     
                     <a href="/delete_patient/{{ patient.id }}" onclick="return confirm('Are you sure you want to delete this patient?')" class="btn btn-danger">Delete</a>
                 </td>
