@@ -268,41 +268,49 @@ def delete_doctor(doctor_id):
     return redirect(url_for('admin_dashboard'))
 
 
-@app.route("/doctor_availability/<int:doctor_id>", methods=['GET', 'POST'])   # by AI
-def doctor_availability(doctor_id):
-    doctor = Doctor.query.get_or_404(doctor_id)
-
-    # Generate next 7 days
-    today = datetime.today()
-    next_7_days = [(today + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7)]
-
-    if request.method == 'POST':
-        selected_days = request.form.getlist('days')  # list of dates selected
-        selected_times = request.form.getlist('time')  # corresponding times selected
-
-        # Combine days and times
-        availability_list = []
-        for day, time in zip(selected_days, selected_times):
-            availability_list.append({"date": day, "time": time})
-
-        # Save as JSON string in doctor table
-        doctor.set_availability(availability_list)
-        db.session.commit()
-        flash("Availability updated successfully!", "success")
-        return redirect(url_for('doctor_dashboard', doctor_id=doctor_id))
-
-    # GET method: pass current availability
-    current_availability = doctor.get_availability()  # list of dicts
-
-    return render_template("doctor_availability.html" ,doctor=doctor, next_7_days=next_7_days, current_availability=current_availability)
-
-
 #doctor Dashboard route
 @app.route('/doctor/<int:doctor_id>')
 def doctor_dashboard(doctor_id):
     doctor = Doctor.query.get_or_404(doctor_id)
     appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
+
+
+# availability route for doctor  (by AI )
+@app.route('/doctor_availability/<int:doctor_id>', methods=['GET', 'POST'])
+def doctor_availability(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    # Generate next 7 days
+    next_7_days = [(datetime.today() + timedelta(days=i)).strftime('%Y-%m-%d') for i in range(7)]
+
+    # Load existing availability safely as dictionary
+    current_availability = {}
+    if doctor.availability:
+        try:
+            loaded = json.loads(doctor.availability)
+            if isinstance(loaded, dict):
+                current_availability = loaded
+            else:
+                current_availability = {}  # fallback if JSON is list or invalid
+        except:
+            current_availability = {}
+
+    if request.method == 'POST':
+        updated_availability = {}
+        for day in next_7_days:
+            start_time = request.form.get(f"{day}_start")
+            end_time = request.form.get(f"{day}_end")
+            if start_time and end_time:
+                updated_availability[day] = {"start": start_time, "end": end_time}
+
+        # Save as JSON string in DB
+        doctor.availability = json.dumps(updated_availability)
+        db.session.commit()
+        flash("Availability updated successfully!", "success")
+        return redirect(url_for('doctor_dashboard', doctor_id=doctor_id))
+
+    return render_template('doctor_availability.html', doctor=doctor, next_7_days=next_7_days, current_availability=current_availability)
 
 
 # change patients Status route 
@@ -347,3 +355,4 @@ def logout():
 if __name__ == '__main__':
     initialising_admin()
     app.run(debug=True, port=8000)
+
