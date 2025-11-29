@@ -1,0 +1,22 @@
+{% extends "base.html" %} 
+{% block content %}
+<h2>Set Your Availability for Next 7 Days</h2>
+<form method="POST">
+    {% for day in next_7_days %}
+        <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="days" value="{{ day }}" id="day{{ loop.index }}"
+            {% for av in current_availability %}
+                {% if av.date == day %} checked {% endif %}
+            {% endfor %}>
+            <label class="form-check-label" for="day{{ loop.index }}">
+                {{ day }}
+            </label>
+
+            <input type="time" name="time" value="{% for av in current_availability %}{% if av.date == day %}{{ av.time }}{% endif %}{% endfor %}" class="form-control" >
+        </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary mt-3">Update Availability</button>
+</form>
+
+{% endblock %}
