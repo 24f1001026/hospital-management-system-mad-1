@@ -25,7 +25,7 @@
   <div class="card shadow-sm">
     <div class="card-body">
       <div class="row">
-        
+
         <!-- Total Doctors -->
         <div class="col-md-3 col-sm-6 mb-3">
           <div class="p-3 bg-light rounded text-center">
@@ -154,8 +154,6 @@
                 <td>{{ patient.email }}</td>
                 <td>{{ patient.mobile }}</td>
                 <td>
-                    <a href="/edit_patient/{{ patient.id }}" class="btn btn-info">Edit</a>
-
                     {% if patient.status == 'active' %}
                     <a href="/change_patient_status/{{ patient.id }}" onclick="return confirm('Are you sure you want to block this patient ?')" class="btn btn-warning"> Block</a>
                     {% else %}
@@ -166,8 +164,6 @@
                 </td>
             </tr>
             {% endfor %}
-
-
         </tbody>
     </table>
 </div>
