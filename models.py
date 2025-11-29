@@ -1,4 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
+from datetime import datetime, timedelta
+import json
 
 db = SQLAlchemy()
 
@@ -25,7 +27,7 @@ class Doctor(db.Model):
     department = db.Column(db.String(100) , nullable=True)
 
     # For Storing availability as A string
-    availability = db.Column(db.String(100) , nullable=True)
+    availability = db.Column(db.String(500) , nullable=True)
  
     # For storing status ("Active", "blocked")
     status = db.Column(db.String(20) , nullable=False , default='active')
@@ -36,6 +38,14 @@ class Doctor(db.Model):
 
     appointments = db.relationship('Appointment', backref='doctor', lazy=True)
     treatments = db.relationship('Treatment', backref='doctor', lazy=True)
+
+    def get_availability(self):
+        if self.availability:
+            return json.loads(self.availability)
+        return []
+
+    def set_availability(self, avail_list):
+        self.availability = json.dumps(avail_list)
 
 
 class Patient(db.Model):
@@ -85,4 +95,3 @@ class Department(db.Model):
     department_name = db.Column(db.String(100) , unique=True , nullable=False)
     department_description = db.Column(db.String(500) , nullable=False)
     created_by_admin_id = db.Column(db.Integer , db.ForeignKey('admin.id') , nullable=True)
-
