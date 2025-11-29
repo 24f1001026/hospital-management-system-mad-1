@@ -101,6 +101,23 @@ def login():
     
     return render_template("login.html")
 
+
+# search route for Admin
+@app.route("/admin_search", methods=["GET", "POST"])
+def admin_search():
+    doctors = []
+    patients = []
+
+    if request.method == "POST":
+        search_query = request.form.get("search", "").strip()
+        if search_query:
+            # Search doctors by name
+            doctors = Doctor.query.filter(Doctor.username.ilike(f"%{search_query}%")).all()
+            # Search patients by name
+            patients = Patient.query.filter(Patient.username.ilike(f"%{search_query}%")).all()
+
+    return render_template("admin_search.html", doctors=doctors, patients=patients)
+
 # Admin Dashboard route
 @app.route("/admin_dashboard")
 def admin_dashboard():
@@ -124,11 +141,10 @@ def create_department():
 
         # Creating new department instance and adding it to the database
         new_department = Department(department_name=department_name,department_description=department_description,created_by_admin_id=session.get('user_id'))  # assuming session stores admin ID
-
         db.session.add(new_department)
         db.session.commit()
 
-        flash("Department Created Successfully!", "success")
+        flash(f"Department {department_name} Created Successfully!", "success")
         return redirect(url_for('admin_dashboard'))
         
     return render_template("create_department.html")
@@ -148,16 +164,15 @@ def edit_department(department_id):
 
     return render_template("edit_department.html", department=department)
 
-
-
 # Delete Department route
 @app.route("/delete_department/<int:department_id>", methods=['GET', 'POST'])
 def delete_department(department_id):
     department = Department.query.get_or_404(department_id)
     db.session.delete(department)
     db.session.commit()
-    flash("Department deleted successfully!", "danger")
+    flash(f"Department {department.department_name} deleted successfully!", "danger")
     return redirect(url_for('admin_dashboard'))
+
 
 # Create Doctor route
 @app.route("/create_doctor" , methods = ['GET' , 'POST'])
@@ -186,35 +201,31 @@ def create_doctor():
          
         # Creating new doctors instance and adding it to the database
         new_doctor = Doctor(username=username, email=email, mobile=mobile, password=hashed_password, department=department, created_by_admin_id=session.get('user_id'))
- 
         db.session.add(new_doctor)
         db.session.commit()
- 
-        flash("Doctor Created Successfully!" , "success")
+
+        flash(f"Doctor {username} Created Successfully!" , "success")
         return redirect(url_for('admin_dashboard'))
-
+    
     return render_template("create_doctor.html",departments=departments)
-
-
-
 
 # Edit Doctor route
 @app.route("/edit_doctor/<int:doctor_id>" , methods = ['GET' , 'POST'])
 def edit_doctor(doctor_id):
-    doctors = Doctor.query.get_or_404(doctor_id)
+    doctor = Doctor.query.get_or_404(doctor_id)
 
     if request.method == 'POST':
-        doctors.username = request.form['username']
-        doctors.email = request.form['email']
-        doctors.mobile = request.form['mobile']
-        doctors.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
-        doctors.department = request.form['department']
+        doctor.username = request.form['username']
+        doctor.email = request.form['email']
+        doctor.mobile = request.form['mobile']
+        doctor.password = generate_password_hash(request.form['password'] , method = 'pbkdf2:sha256')
+        doctor.department = request.form['department']
 
         db.session.commit()
-        flash("Doctor details updated successfully!" , "success")
+        flash(f"Doctor {doctor.username} details updated successfully!" , "success")
         return redirect(url_for('admin_dashboard'))
 
-    return render_template("edit_doctor.html", doctors=doctors)
+    return render_template("edit_doctor.html", doctor=doctor)
 
 
 # Change Doctor Status route (block/unblock)
@@ -238,29 +249,8 @@ def delete_doctor(doctor_id):
     doctors = Doctor.query.get_or_404(doctor_id)
     db.session.delete(doctors)
     db.session.commit()
-    flash("Doctor deleted successfully!" , "danger")
+    flash(f"Doctor {doctors.username} deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
-
-
-# search route for Admin
-@app.route("/admin_search", methods=["GET", "POST"])
-def admin_search():
-    doctors = []
-    patients = []
-
-    if request.method == "POST":
-        search_query = request.form.get("search", "").strip()
-        if search_query:
-            # Search doctors by name
-            doctors = Doctor.query.filter(Doctor.username.ilike(f"%{search_query}%")).all()
-            # Search patients by name
-            patients = Patient.query.filter(Patient.username.ilike(f"%{search_query}%")).all()
-
-    return render_template("admin_search.html", doctors=doctors, patients=patients)
-
-
-
-
 
 
 
@@ -271,6 +261,37 @@ def doctor_dashboard(doctor_id):
     appointments = Appointment.query.filter_by(doctor_id=doctor_id).all()
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
+
+
+
+
+
+# change patients Status route 
+@app.route('/change_patient_status/<int:patient_id>', methods=['GET','POST'])
+def change_patient_status(patient_id):
+    patients = Patient.query.get_or_404(patient_id)
+    if patients.status == 'active':
+        patients.status = 'blocked'
+        flash(f"Patient {patients.username} has been blocked!" , "danger")
+    else:
+        patients.status = 'active'
+        flash(f"Patient {patients.username} has been unblocked!" , "success")
+    
+    db.session.commit()
+    return redirect(url_for('admin_dashboard'))
+
+
+
+#Delete patient route
+@app.route("/delete_patient/<int:patient_id>" , methods = ['GET','POST'])
+def delete_patient(patient_id):
+    patients = Patient.query.get_or_404(patient_id)
+    db.session.delete(patients)
+    db.session.commit()
+    flash(f"Patient {patients.username} deleted successfully!" , "danger")
+    return redirect(url_for('admin_dashboard'))
+
+
 # patient Dashboard route
 @app.route("/patient/<int:patient_id>")
 def patient_dashboard(patient_id):
@@ -278,8 +299,6 @@ def patient_dashboard(patient_id):
     appointments = Appointment.query.filter_by(patient_id=patient_id).all()
     treatments = Treatment.query.filter_by(patient_id=patient_id).all()
     return render_template("patient_dashboard.html", patient=patient, appointments=appointments, treatments=treatments)
-
-
 
 @app.route("/logout")
 def logout():
