@@ -140,8 +140,9 @@ def admin_dashboard():
     total_patients = Patient.query.count()
     total_departments = Department.query.count()
     total_appointments = Appointment.query.count()  
+    appointments = Appointment.query.order_by(Appointment.appointment_date.desc(), Appointment.appointment_time.desc()).all()
 
-    return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patients ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments)
+    return render_template("admin_dashboard.html" , departments = departments , doctors=doctors, patients = patients ,total_doctors=total_doctors,total_patients=total_patients,total_departments=total_departments,total_appointments=total_appointments , appointments=appointments)
 
 # Create Department route
 @app.route("/create_department", methods=['GET', 'POST'])
@@ -331,7 +332,6 @@ def doctor_details(doctor_id):
 
     return render_template("doctor_details.html", doctor=doctor, availability=availability)
 
-
 # book appointment Route
 @app.route("/book_appointment/<int:doctor_id>", methods=["GET", "POST"])
 def book_appointment(doctor_id):
@@ -364,8 +364,7 @@ def book_appointment(doctor_id):
         time_obj = datetime.strptime(appointment_time, "%H:%M").time()
 
         # Save appointment
-        new_appt = Appointment(patient_id=patient.id, doctor_id=doctor.id, appointment_date=date_obj, appointment_time=time_obj, reason_for_visit=reason)
-
+        new_appt = Appointment(patient_id=patient.id, doctor_id=doctor.id, appointment_date=date_obj, appointment_time=time_obj, reason_for_visit=reason, appointment_status="booked")
         db.session.add(new_appt)
         db.session.commit()
 
@@ -374,8 +373,71 @@ def book_appointment(doctor_id):
 
     return render_template("book_appointment.html", doctor=doctor, availability=availability)
 
+# Cancel appointment 
+@app.route("/cancel_appointment/<int:appointment_id>")
+def cancel_appointment(appointment_id):
+
+    # User must be logged in
+    if 'role' not in session:
+        flash("Please login first!", "danger")
+        return redirect(url_for("login"))
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    # Patient can cancel only THEIR own appointments
+    if session['role'] == 'patient' and appointment.patient_id != session['user_id']:
+        flash("You are not allowed to cancel this appointment!", "danger")
+        return redirect(url_for("patient_dashboard", patient_id=session['user_id']))
+
+    # Doctor can cancel only THEIR own appointments
+    if session['role'] == 'doctor' and appointment.doctor_id != session['user_id']:
+        flash("You are not allowed to cancel this appointment!", "danger")
+        return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
+
+    # If already canceled or completed
+    if appointment.appointment_status in ["canceled", "completed"]:
+        flash("This appointment cannot be canceled ", "warning")
+        return redirect(url_for("patient_dashboard" if session['role']=="patient" 
+            else "doctor_dashboard",patient_id=session['user_id'] if session['role']=="patient" else session['user_id']))
+
+    # cancel the appointment
+    appointment.appointment_status = "canceled"
+    db.session.commit()
+
+    flash("Appointment canceled successfully!", "success")
+
+    if session['role'] == "patient":
+        return redirect(url_for("patient_dashboard", patient_id=session['user_id']))
+    else:
+        return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
 
 
+
+# Mark appointment as completed 
+@app.route("/complete_appointment/<int:appointment_id>")
+def complete_appointment(appointment_id):
+
+    if 'role' not in session or session['role'] != 'doctor':
+        flash("Only doctors can complete appointments!", "danger")
+        return redirect(url_for("login"))
+
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    # Check doctor owns the appointment
+    if appointment.doctor_id != session['user_id']:
+        flash("You are not allowed to modify this appointment!", "danger")
+        return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
+
+    # If already canceled or completed
+    if appointment.appointment_status in ["canceled", "completed"]:
+        flash("This appointment cannot be marked as completed.", "warning")
+        return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
+
+    appointment.appointment_status = "completed"
+    db.session.commit()
+
+    flash("Appointment marked as completed!", "success")
+    return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
 
 
 
