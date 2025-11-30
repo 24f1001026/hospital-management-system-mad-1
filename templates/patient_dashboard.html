@@ -2,8 +2,7 @@
 {% block content %}
 
 <nav
-  class="p-3 mb-2 bg-secondary text-white"
-  style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
+  class="p-3 mb-2 bg-secondary text-white" style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
     <h1>Patient Dashboard</h1>
     <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
 </nav>
@@ -21,7 +20,30 @@
 
 <hr>
 
-<!-- Upcoming and past Appointments -->
+
+<!-- View Doctors -->
+<a href="{{ url_for('view_doctors') }}" class="btn btn-primary mt-3">View All Doctors Details</a>
+
+<hr>
+
+<!-- search box for appointment -->
+<div>
+    <h5>Search My Appointments</h5>
+    <form action="{{ url_for('search_appointments') }}" method="POST" class="row g-2 mt-2">
+        <div class="col-md-4">
+            <input type="text" name="doctor_name" class="form-control" placeholder="Doctor Name">
+        </div>
+        <div class="col-md-3">
+            <input type="date" name="date" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-primary w-100">Search</button>
+        </div>
+    </form>
+</div>
+
+
+<!-- Upcoming and past Appointments table -->
 <div class="card shadow-sm">
     <div class="card-header bg-secondary text-white">
         <h5 class="mb-0">Your Upcoming and Past Appointments</h5>
@@ -77,9 +99,6 @@
         {% endif %}
     </div>
 </div>
-
-<!-- View Doctors -->
-<a href="{{ url_for('view_doctors') }}" class="btn btn-primary mt-3">View All Doctors Details</a>
 
 {% endblock %}
 
