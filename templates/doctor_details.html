@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold">{{ doctor.username }}</h2>
+    <p class="text-muted">{{ doctor.department }}</p>
+
+    <h4 class="mt-4">Availability</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Start</th>
+                <th>End</th>
+                <th>Book</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for date, slot in availability.items() %}
+            <tr>
+                <td>{{ date }}</td>
+                <td>{{ slot.start }}</td>
+                <td>{{ slot.end }}</td>
+                <td>
+                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-success btn-sm">
+                        Book Appointment
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+{% endblock %}
