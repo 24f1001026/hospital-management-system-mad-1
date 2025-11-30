@@ -58,7 +58,7 @@
           </div>
         </div>
 </div>
-
+<hr>
 
 <!-- Department Section -->
 <div class="department" style="margin-top: 20px;">
@@ -167,5 +167,73 @@
         </tbody>
     </table>
 </div>
+
+<br><br>
+<!-- Upcoming and Past Appointments Table -->
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">All Appointments</h5>
+    </div>
+
+<div class="card-body">
+    {% if appointments %}
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Patient Name</th>
+                    <th>Patient Email</th>
+                    <th>Doctor Name</th>
+                    <th>Doctor Department</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for appt in appointments %}
+                <tr>
+                    <td>{{ appt.appointment_id }}</td>
+                    <td>{{ appt.patient.username }}</td>
+                    <td>{{ appt.patient.email }}</td>
+                    <td>{{ appt.doctor.username }}</td>
+                    <td>{{ appt.doctor.department }}</td>
+                    <td>{{ appt.appointment_date.strftime("%Y-%m-%d") }}</td>
+                    <td>{{ appt.appointment_time.strftime("%H:%M") }}</td>
+                    <td>{{ appt.reason_for_visit }}</td>
+                    <td>
+                        {% if appt.appointment_status == 'booked' %}
+                            <span class="text-primary">Booked</span>
+                        {% elif appt.appointment_status == 'canceled' %}
+                            <span class="text-danger">Canceled</span>
+                        {% else %}
+                            <span class="text-success">Completed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if appt.appointment_status == 'booked' %}
+                            <a href="{{ url_for('cancel_appointment', appointment_id=appt.appointment_id) }}"
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('Are you sure you want to cancel this appointment?');">
+                               Cancel
+                            </a>
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No appointments found.</p>
+    {% endif %}
+</div>
+</div>
+
 {% endblock %}
 
