@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="fw-bold">Book Appointment with {{ doctor.username }}</h2>
+
+    <form method="POST" class="mt-4">
+
+        <div class="mb-3">
+            <label class="fw-bold">Select Date</label>
+            <select name="date" class="form-control" required>
+                <option value="">-- Select Date --</option>
+                {% for date, slot in availability.items() %}
+                <option value="{{ date }}">{{ date }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="fw-bold">Select Time</label>
+            <input type="time" name="time" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="fw-bold">Reason for Visit</label>
+            <textarea name="reason" class="form-control" required></textarea>
+        </div>
+
+        <button class="btn btn-primary">Book Appointment</button>
+    </form>
+
+</div>
+
+{% endblock %}
