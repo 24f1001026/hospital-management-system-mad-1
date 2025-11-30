@@ -3,34 +3,83 @@
 
 <nav
   class="p-3 mb-2 bg-secondary text-white"
-  style="
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px;">
-  <h1>Patient Dashboard</h1>
-  <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
+  style="display:flex; justify-content:space-between; align-items:center; padding:10px;">
+    <h1>Patient Dashboard</h1>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger logout-btn">Logout</a>
 </nav>
 
 <hr>
 
 <!-- Patient Info -->
 <div class="card p-3 dashboard-card shadow-sm">
-        <h4>Patient Information</h4>
-        <p><strong>ID:</strong> {{ patient.id }}</p>
-        <p><strong>Email:</strong> {{ patient.email }}</p>
-        <p><strong>Mobile:</strong> {{ patient.mobile }}</p>
-        <p><strong>Status:</strong> {{ patient.status }}</p>
+  <h4 class="fw-bold">Welcome {{ patient.username }}</h4>
+    <p><strong>ID:</strong> {{ patient.id }}</p>
+    <p><strong>Email:</strong> {{ patient.email }}</p>
+    <p><strong>Mobile:</strong> {{ patient.mobile }}</p>
+    <p><strong>Status:</strong> {{ patient.status }}</p>
 </div>
 
 <hr>
 
+<!-- Upcoming and past Appointments -->
+<div class="card shadow-sm">
+    <div class="card-header bg-secondary text-white">
+        <h5 class="mb-0">Your Upcoming and Past Appointments</h5>
+    </div>
 
+    <div class="card-body">
 
+        {% if appointments %}
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Doctor</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-<!-- view Doctors Section -->
-<a href="{{ url_for('view_doctors') }}" class="btn btn-primary mt-3">View All Doctors Detalis </a>
+                <tbody>
+                {% for appt in appointments %}
+                    <tr>
+                        <td>{{ appt.doctor.username }}</td>
+                        <td>{{ appt.doctor.department }}</td>
+                        <td>{{ appt.appointment_date.strftime("%Y-%m-%d") }}</td>
+                        <td>{{ appt.appointment_time.strftime("%H:%M") }}</td>
+                        <td>
+                            {% if appt.appointment_status == 'booked' %}
+                                <span class="text-primary">Booked</span>
+                            {% elif appt.appointment_status == 'canceled' %}
+                                <span class="text-danger">Canceled</span>
+                            {% else %}
+                                <span class="text-success">Completed</span>
+                            {% endif %}
+                        </td>
+                           <td>
+                               {% if appt.appointment_status == 'booked' %}
+                               <a href="{{ url_for('cancel_appointment', appointment_id=appt.appointment_id) }}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</a>
+                               {% else %}
+                              <span class="text-muted">N/A</span>
+                              {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
 
-
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted">You have no upcoming appointments.</p>
+        {% endif %}
+    </div>
 </div>
+
+<!-- View Doctors -->
+<a href="{{ url_for('view_doctors') }}" class="btn btn-primary mt-3">View All Doctors Details</a>
+
 {% endblock %}
+
