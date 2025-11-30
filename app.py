@@ -2,6 +2,7 @@ from flask import Flask , render_template , request , url_for , redirect , flash
 from models import db , Admin , Doctor , Patient , Appointment , Treatment , Department
 from werkzeug.security import generate_password_hash , check_password_hash
 from datetime import datetime, timedelta
+from sqlalchemy import func
 import json
 
 app = Flask(__name__)
@@ -438,6 +439,68 @@ def complete_appointment(appointment_id):
     return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
 
 
+# search route for patient to search doctors 
+@app.route("/patient/search_doctor", methods=["GET", "POST"])
+def patient_search_doctor():
+    # Only patients can access this
+    if 'role' not in session or session['role'] != 'patient':
+        flash("Please login as a patient to search doctors.", "danger")
+        return redirect(url_for("login"))
+
+    search_results = []
+
+    if request.method == "POST":
+        search_name = request.form.get("doctor_name")
+        if search_name:
+            # Fully case-insensitive search
+            search_results = Doctor.query.filter(func.lower(Doctor.username).like(f"%{search_name.lower()}%")).all()
+        else:
+            flash("Please enter a doctor's name to search.", "warning")
+            return redirect(url_for("patient_search_doctor"))
+
+    return render_template("result_search_doctor.html", search_results=search_results)
+
+
+# search route for appointment 
+from sqlalchemy import func
+
+@app.route("/search_appointments", methods=["GET", "POST"])
+def search_appointments():
+    if "role" not in session:
+        flash("Please login first.", "danger")
+        return redirect(url_for("login"))
+
+    doctor_name = request.form.get("doctor_name", "").strip()
+    patient_name = request.form.get("patient_name", "").strip()
+    department = request.form.get("department", "").strip()
+    date_input = request.form.get("date", "").strip()
+
+    query = Appointment.query.join(Patient).join(Doctor)
+
+    # Doctor name filter
+    if doctor_name:
+        query = query.filter(func.lower(Doctor.username).like(f"%{doctor_name.lower()}%"))
+
+    # Patient name filter
+    if patient_name:
+        query = query.filter(func.lower(Patient.username).like(f"%{patient_name.lower()}%"))
+
+    # Department filter
+    if department:
+        query = query.filter(func.lower(Doctor.department).like(f"%{department.lower()}%"))
+
+    # Date filter
+    if date_input:
+        try:
+            date_value = datetime.strptime(date_input, "%Y-%m-%d").date()
+            query = query.filter(Appointment.appointment_date == date_value)
+        except:
+            flash("Invalid date format.", "warning")
+
+    results = query.all()
+
+    return render_template("search_appointment_results.html", results=results)
+
 
 # change patients Status route 
 @app.route('/change_patient_status/<int:patient_id>', methods=['GET','POST'])
@@ -481,4 +544,3 @@ def logout():
 if __name__ == '__main__':
     initialising_admin()
     app.run(debug=True, port=8000)
-
