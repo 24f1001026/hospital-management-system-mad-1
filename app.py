@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import func
 import json
 
+
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'Ayush3026#'
@@ -275,6 +276,7 @@ def doctor_dashboard(doctor_id):
     return render_template("doctor_dashboard.html", doctor=doctor, appointments=appointments)
 
 
+
 # availability route for doctor  (by AI )
 @app.route('/doctor_availability/<int:doctor_id>', methods=['GET', 'POST'])
 def doctor_availability(doctor_id):
@@ -502,6 +504,58 @@ def search_appointments():
     return render_template("search_appointment_results.html", results=results)
 
 
+'''
+# Treatment route for adding treatment details
+@app.route("/treatment/<int:appointment_id>", methods=["GET", "POST"])
+def treatment(appointment_id):
+    # Check login
+    if "role" not in session or session["role"] != "doctor":
+        flash("Please login as a doctor to add treatment.", "danger")
+        return redirect(url_for("login"))
+
+    doctor_id = session.get("doctor_id")
+    appointment = Appointment.query.get_or_404(appointment_id)
+
+    # Ensure this doctor owns the appointment
+    if appointment.doctor_id != doctor_id:
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for("doctor_dashboard"))
+
+    patient = Patient.query.get(appointment.patient_id)
+
+    if request.method == "POST":
+        diagnosis = request.form.get("diagnosis")
+        prescription = request.form.get("prescription")
+        notes = request.form.get("notes")
+        treatment_date_str = request.form.get("treatment_date")
+        follow_up_date_str = request.form.get("follow_up_date")
+
+        # Validate required fields
+        if not diagnosis or not prescription or not treatment_date_str:
+            flash("Diagnosis, Prescription, and Treatment Date are required.", "warning")
+            return redirect(url_for("treatment", appointment_id=appointment_id))
+
+        # Convert dates from string to datetime.date
+        try:
+            treatment_date = datetime.strptime(treatment_date_str, "%Y-%m-%d").date()
+            follow_up_date = datetime.strptime(follow_up_date_str, "%Y-%m-%d").date() if follow_up_date_str else None
+        except ValueError:
+            flash("Invalid date format. Use YYYY-MM-DD.", "warning")
+            return redirect(url_for("treatment", appointment_id=appointment_id))
+
+        new_treatment = Treatment(doctor_id=doctor_id, patient_id=patient.id, appointment_id=appointment_id, diagnosis=diagnosis, prescription=prescription, treatment_date=treatment_date, follow_up_date=follow_up_date, notes=notes)
+        db.session.add(new_treatment)
+
+        # Mark appointment as completed
+        appointment.appointment_status = "completed"
+
+        db.session.commit()
+        flash("Treatment added successfully!", "success")
+        return redirect(url_for("doctor_dashboard" , doctor_id=doctor_id))
+
+    return render_template("treatment.html", appointment=appointment, patient=patient)    '''
+
+
 # change patients Status route 
 @app.route('/change_patient_status/<int:patient_id>', methods=['GET','POST'])
 def change_patient_status(patient_id):
@@ -526,6 +580,28 @@ def delete_patient(patient_id):
     flash(f"Patient {patients.username} deleted successfully!" , "danger")
     return redirect(url_for('admin_dashboard'))
 
+'''
+# patient History route
+@app.route("/patient_history/<int:patient_id>")
+def patient_history(patient_id):
+    # Check if user is logged in
+    if 'role' not in session:
+        flash("Please login first!", "danger")
+        return redirect(url_for("login"))
+
+    if session['role'] not in ['admin', 'doctor', 'patient']:
+        flash("Unauthorized access!", "danger")
+        return redirect(url_for("login"))
+
+    if session['role'] == 'patient' and session['user_id'] != patient_id:
+        flash("You can only view your own history.", "danger")
+        return redirect(url_for("patient_dashboard", patient_id=session['user_id']))
+
+    patient = Patient.query.get_or_404(patient_id)
+    appointments = Appointment.query.filter_by(patient_id=patient_id).order_by(Appointment.appointment_date.desc()).all()
+    treatments = Treatment.query.filter_by(patient_id=patient_id).order_by(Treatment.treatment_date.desc()).all()
+    return render_template("patient_history.html", patient=patient, appointments=appointments , treatments=treatments)
+'''
 
 # patient Dashboard route
 @app.route("/patient/<int:patient_id>")
