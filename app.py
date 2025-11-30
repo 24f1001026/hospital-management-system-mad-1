@@ -4,8 +4,6 @@ from werkzeug.security import generate_password_hash , check_password_hash
 from datetime import datetime, timedelta
 import json
 
-
-
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'Ayush3026#'
@@ -24,7 +22,6 @@ def initialising_admin():
             admin = Admin(username='Ayush30', email='Ayush@example.com',mobile='1234567890', password=hashed_password)
             db.session.add(admin)
             db.session.commit()
-
 
 # Add these methods
 def get_availability(self):
@@ -311,6 +308,31 @@ def doctor_availability(doctor_id):
         return redirect(url_for('doctor_dashboard', doctor_id=doctor_id))
 
     return render_template('doctor_availability.html', doctor=doctor, next_7_days=next_7_days, current_availability=current_availability)
+
+# view doctor details
+@app.route("/view_doctors")
+def view_doctors():
+    doctors = Doctor.query.all()
+    return render_template("view_doctors.html", doctors=doctors)
+
+
+# doctor details route
+@app.route("/doctor_details/<int:doctor_id>")
+def doctor_details(doctor_id):
+    doctor = Doctor.query.get_or_404(doctor_id)
+
+    # Load availability (JSON)
+    availability = {}
+    if doctor.availability:
+        try:
+            availability = json.loads(doctor.availability)
+        except:
+            availability = {}
+
+    return render_template("doctor_details.html", doctor=doctor, availability=availability)
+
+
+
 
 
 # change patients Status route 
