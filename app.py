@@ -309,12 +309,12 @@ def doctor_availability(doctor_id):
 
     return render_template('doctor_availability.html', doctor=doctor, next_7_days=next_7_days, current_availability=current_availability)
 
+
 # view doctor details
 @app.route("/view_doctors")
 def view_doctors():
     doctors = Doctor.query.all()
     return render_template("view_doctors.html", doctors=doctors)
-
 
 # doctor details route
 @app.route("/doctor_details/<int:doctor_id>")
@@ -330,6 +330,50 @@ def doctor_details(doctor_id):
             availability = {}
 
     return render_template("doctor_details.html", doctor=doctor, availability=availability)
+
+
+# book appointment Route
+@app.route("/book_appointment/<int:doctor_id>", methods=["GET", "POST"])
+def book_appointment(doctor_id):
+    if 'role' not in session or session['role'] != 'patient':
+        flash("Please login as a Patient to book an appointment!", "danger")
+        return redirect(url_for("login"))
+
+    doctor = Doctor.query.get_or_404(doctor_id)
+    patient = Patient.query.get_or_404(session['user_id'])
+
+    # Load availability
+    availability = {}
+    if doctor.availability:
+        try:
+            availability = json.loads(doctor.availability)
+        except:
+            availability = {}
+
+    if request.method == "POST":
+        appointment_date = request.form.get("date")
+        appointment_time = request.form.get("time")
+        reason = request.form.get("reason")
+
+        if not appointment_date or not appointment_time:
+            flash("Please select date and time!", "warning")
+            return redirect(url_for("book_appointment", doctor_id=doctor_id))
+
+        # Convert to datetime objects
+        date_obj = datetime.strptime(appointment_date, "%Y-%m-%d").date()
+        time_obj = datetime.strptime(appointment_time, "%H:%M").time()
+
+        # Save appointment
+        new_appt = Appointment(patient_id=patient.id, doctor_id=doctor.id, appointment_date=date_obj, appointment_time=time_obj, reason_for_visit=reason)
+
+        db.session.add(new_appt)
+        db.session.commit()
+
+        flash("Appointment Booked Successfully!", "success")
+        return redirect(url_for("patient_dashboard", patient_id=patient.id))
+
+    return render_template("book_appointment.html", doctor=doctor, availability=availability)
+
 
 
 
