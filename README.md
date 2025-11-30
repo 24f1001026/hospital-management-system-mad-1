@@ -3,10 +3,11 @@
 Hospital Management System (HMS)
 
 Simple Flask app to manage departments, doctors and patients. 
-3 level of users 
-1 --> Admin is highest level who can manage everything and also create doctors in this app
-2 --> Doctor is 2nd level user who can login by there username and passward , They are created by admin.
-3 --> Patient is lowest level user who can register themselves and login .    
+
+- 3 level of users 
+- 1 --> Admin is highest level who can manage everything and also create doctors in this app
+- 2 --> Doctor is 2nd level user who can login by there username and passward , They are created by admin.
+- 3 --> Patient is lowest level user who can register themselves and login .    
 
 Quick start
 - Run:
