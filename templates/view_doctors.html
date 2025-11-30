@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2 class="fw-bold text-center mb-4">Available Doctors</h2>
+
+    <div class="row">
+        {% for doc in doctors %}
+        <div class="col-md-4 mb-3">
+            <div class="card p-3 shadow">
+                <h4>{{ doc.username }}</h4>
+                <p><b>Department:</b> {{ doc.department }}</p>
+                <p><b>Email:</b> {{ doc.email }}</p>
+
+                <a href="{{ url_for('doctor_details', doctor_id=doc.id) }}" class="btn btn-primary">
+                    View Availability
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}
