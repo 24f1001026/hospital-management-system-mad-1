@@ -1,6 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
 
+<div class="card p-3 mt-4">
+    <form action="{{ url_for('patient_search_doctor') }}" method="POST" class="d-flex mt-3">
+        <input type="text" name="doctor_name" class="form-control me-2" placeholder="Enter doctor name please..." required>
+        <button class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+
+
 <div class="container mt-4">
     <h2 class="fw-bold text-center mb-4">Available Doctors</h2>
 
