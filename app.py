@@ -400,7 +400,6 @@ def cancel_appointment(appointment_id):
         return redirect(url_for("patient_dashboard" if session['role']=="patient" 
             else "doctor_dashboard",patient_id=session['user_id'] if session['role']=="patient" else session['user_id']))
 
-    # cancel the appointment
     appointment.appointment_status = "canceled"
     db.session.commit()
 
@@ -410,7 +409,6 @@ def cancel_appointment(appointment_id):
         return redirect(url_for("patient_dashboard", patient_id=session['user_id']))
     else:
         return redirect(url_for("doctor_dashboard", doctor_id=session['user_id']))
-
 
 
 # Mark appointment as completed 
