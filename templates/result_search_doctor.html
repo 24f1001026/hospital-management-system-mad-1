@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-3">Search Results</h2>
+
+{% if search_results %}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Doctor Name</th>
+                <th>Email</th>
+                <th>Mobile</th>
+                <th>Department</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for doctor in search_results %}
+            <tr>
+                <td>{{ doctor.username }}</td>
+                <td>{{ doctor.email }}</td>
+                <td>{{ doctor.mobile }}</td>
+                <td>{{ doctor.department }}</td>
+                <td>
+                    <a href="{{ url_for('doctor_details', doctor_id=doctor.id) }}" class="btn btn-primary btn-sm">
+                        View Details
+                    </a>
+                    <a href="{{ url_for('book_appointment', doctor_id=doctor.id) }}" class="btn btn-success btn-sm">
+                        Book Appointment
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No doctors found with this name.</p>
+{% endif %}
+
+{% endblock %}
