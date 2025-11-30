@@ -1,5 +1,4 @@
-{% extends "base.html" %}
-{% block content %}
+{% extends "base.html" %} {% block content %}
 
 <!-- Header -->
 <nav
@@ -21,21 +20,15 @@
   <p><strong>Email:</strong> {{ doctor.email }}</p>
   <p><strong>Mobile:</strong> {{ doctor.mobile }}</p>
   <p><strong>Department:</strong> {{ doctor.department }}</p>
-  <p>
-    <strong>Status:</strong>
-    {% if doctor.status == 'active' %}
-    <span class="badge bg-success">Active</span>
-    {% else %}
-    <span class="badge bg-danger">Blocked</span>
-    {% endif %}
-  </p>
+  <p><strong>Status:</strong> {{doctor.status}}</p>
 </div>
 
+<hr>
 <!-- Dashboard Cards -->
 <div class="row">
   <!-- Total Appointments -->
   <div class="col-md-4 mb-3">
-    <div class="dashboard-card">
+    <div class="dashboard-card p-3 border rounded shadow-sm">
       <h5>Total Appointments</h5>
       <h2 class="text-primary">{{ doctor.appointments|length }}</h2>
     </div>
@@ -43,22 +36,22 @@
 
   <!-- Completed Treatments -->
   <div class="col-md-4 mb-3">
-    <div class="dashboard-card">
+    <div class="dashboard-card p-3 border rounded shadow-sm">
       <h5>Total Treatments</h5>
       <h2 class="text-success">{{ doctor.treatments|length }}</h2>
     </div>
   </div>
-  
-  
-<!-- Availability -->
+
+  <!-- Availability -->
   <div class="col-md-4 mb-3">
-    <div class="dashboard-card">
+    <div class="dashboard-card p-3 border rounded shadow-sm">
       <h5>Availability</h5>
-      {% if doctor.get_availability() %}
+      {% set availability = doctor.get_availability() %}
+      {% if availability %}
       <ul style="list-style: none; padding-left: 0">
-        {% for slot in doctor.get_availability() %}
+        {% for day, times in availability.items() %}
         <li>
-          {{ slot.date }} {% if slot.time %} - {{ slot.time }} {% endif %}
+          {{ day }} {% if times.start and times.end %} - {{ times.start }} to {{ times.end }} {% endif %}
         </li>
         {% endfor %}
       </ul>
@@ -67,54 +60,69 @@
       {% endif %}
     </div>
   </div>
-
-  <!-- Appointments Table -->
-  <div class="dashboard-card mt-4">
-    <h4 class="fw-bold mb-3">Your Appointments</h4>
-
-    {% if doctor.appointments %}
-    <div class="table-responsive">
-      <table class="table table-hover table-bordered">
-        <thead class="table-dark">
-          <tr>
-            <th>ID</th>
-            <th>Patient</th>
-            <th>Date</th>
-            <th>Time</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for a in doctor.appointments %}
-          <tr>
-            <td>{{ a.appointment_id }}</td>
-            <td>{{ a.patient.username }}</td>
-            <td>{{ a.appointment_date }}</td>
-            <td>{{ a.appointment_time }}</td>
-            <td>
-              {% if a.appointment_status == "Booked" %}
-              <span class="badge bg-primary">Booked</span>
-              {% elif a.appointment_status == "Completed" %}
-              <span class="badge bg-success">Completed</span>
-              {% else %}
-              <span class="badge bg-danger">Cancelled</span>
-              {% endif %}
-            </td>
-          </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    {% else %}
-    <p class="text-muted">No appointments found.</p>
-    {% endif %}
-  </div>
 </div>
-
+<hr>
 
 <div>
 <h4 class="fw-bold mb-3">Update Your availability</h4>
-  <a
-    href="{{ url_for('doctor_availability', doctor_id=doctor.id) }}"
-    class="btn btn-info mb-3">Update Availability</a></div>
+<a href="{{ url_for('doctor_availability', doctor_id=doctor.id) }}" class="btn btn-info mb-3">Update Availability</a>
+</div>
+
+<br>
+
+<div class="card-body">
+  <div><h2 class="fw-bold mb-3">Your Assigned Appointments</h2></div>
+    {% if doctor.appointments %}
+    <div class="table-responsive">
+        <table class="table table-hover table-bordered align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for appt in doctor.appointments %}
+                <tr>
+                    <td>{{ appt.appointment_id }}</td>
+                    <td>{{ appt.patient.username }}</td>
+                    <td>{{ appt.appointment_date.strftime("%Y-%m-%d") }}</td>
+                    <td>{{ appt.appointment_time.strftime("%H:%M") }}</td>
+                    <td>
+                        {% if appt.appointment_status == 'booked' %}
+                            <span class="badge bg-primary">Booked</span>
+                        {% elif appt.appointment_status == 'canceled' %}
+                            <span class="badge bg-danger">Canceled</span>
+                        {% else %}
+                            <span class="badge bg-success">Completed</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if appt.appointment_status == 'booked' %}
+                            <a href="{{ url_for('mark_completed', appointment_id=appt.appointment_id) }}" class="btn btn-success btn-sm" 
+                            onclick="return confirm('Mark this appointment as completed?');">Complete</a>
+                            <a href="{{ url_for('cancel_appointment', appointment_id=appt.appointment_id) }}" class="btn btn-danger btn-sm" 
+                            onclick="return confirm('Are you sure you want to cancel this appointment?');">Cancel</a>
+                        {% else %}
+                            <span class="text-muted">N/A</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted">You have no assigned appointments.</p>
+    {% endif %}
+</div>
+
+</div>
+
 {% endblock %}
