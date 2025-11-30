@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Treatment for {{ patient.name }}</h2>
+    <p>Appointment Date: {{ appointment.date }}</p>
+
+    <form method="POST">
+        <div class="mb-3">
+            <label for="diagnosis" class="form-label">Diagnosis *</label>
+            <textarea class="form-control" id="diagnosis" name="diagnosis" required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="prescription" class="form-label">Prescription *</label>
+            <textarea class="form-control" id="prescription" name="prescription" required></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label for="treatment_date" class="form-label">Treatment Date *</label>
+            <input type="date" class="form-control" id="treatment_date" name="treatment_date" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="follow_up_date" class="form-label">Follow-up Date</label>
+            <input type="date" class="form-control" id="follow_up_date" name="follow_up_date">
+        </div>
+
+        <div class="mb-3">
+            <label for="notes" class="form-label">Additional Notes</label>
+            <textarea class="form-control" id="notes" name="notes"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Treatment</button>
+    </form>
+</div>
+
+{% endblock %}
