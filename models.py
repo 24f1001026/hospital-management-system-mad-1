@@ -3,7 +3,6 @@ from datetime import datetime, timedelta
 import json
 
 db = SQLAlchemy()
-
 class Admin(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
@@ -47,7 +46,6 @@ class Doctor(db.Model):
     def set_availability(self, avail_list):
         self.availability = json.dumps(avail_list)
 
-
 class Patient(db.Model):
     id = db.Column(db.Integer , primary_key=True)
     username = db.Column(db.String(50) , unique=True , nullable=False)
@@ -66,8 +64,8 @@ class Patient(db.Model):
 
 class Appointment(db.Model):
     appointment_id = db.Column(db.Integer , primary_key=True)
-    patient_id = db.Column(db.Integer , db.ForeignKey('patient.id') , nullable=False)
-    doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=False)
+    patient_id = db.Column(db.Integer , db.ForeignKey('patient.id') , nullable=True)
+    doctor_id = db.Column(db.Integer , db.ForeignKey('doctor.id') , nullable=True)
     appointment_date = db.Column(db.Date , nullable=False)
     appointment_time = db.Column(db.Time , nullable=False)
     reason_for_visit = db.Column(db.String(500) , nullable=True)
