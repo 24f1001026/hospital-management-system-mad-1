@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<h2 class="mb-4">Appointment Search Results</h2>
+
+{% if results %}
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Appointment ID</th>
+                <th>Patient Name</th>
+                <th>Patient Email</th>
+                <th>Doctor Name</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Reason</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in results %}
+            <tr>
+                <td>{{ appt.appointment_id }}</td>
+                <td>{{ appt.patient.username }}</td>
+                <td>{{ appt.patient.email }}</td>
+                <td>{{ appt.doctor.username }}</td>
+                <td>{{ appt.doctor.department }}</td>
+                <td>{{ appt.appointment_date }}</td>
+                <td>{{ appt.appointment_time.strftime("%H:%M") }}</td>
+                <td>{{ appt.reason_for_visit }}</td>
+                <td>
+                    {% if appt.appointment_status == 'Booked' %}
+                        <span class="text-primary">Booked</span>
+                    {% elif appt.appointment_status == 'Cancelled' %}
+                        <span class="text-danger">Cancelled</span>
+                    {% else %}
+                        <span class="text-success">Completed</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">No appointment found.</p>
+{% endif %}
+
+
+{% endblock %}
+
