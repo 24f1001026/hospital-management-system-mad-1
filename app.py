@@ -25,14 +25,6 @@ def initialising_admin():
             db.session.add(admin)
             db.session.commit()
 
-# Add these methods
-def get_availability(self):
-    if self.availability:
-        return json.loads(self.availability)
-    return []
-
-def set_availability(self, avail_list):
-    self.availability = json.dumps(avail_list)
 
 @app.route("/")
 def home():
